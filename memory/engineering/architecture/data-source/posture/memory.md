@@ -1,60 +1,24 @@
 ---
 title: Data Source Runtime Posture
-type: memory
-updated: 2026-07-17
+type: Architecture
+description: MSSQL, Oracle, Redis/Valkey, Elasticsearch/OpenSearch 및 미지원 후보 DBMS의 아키텍처 경계 요약을 정의합니다.
+tags: [layer:L2, topic:data-source-posture]
+updated: 2026-11-19
 surface: src-tauri/table-view-core/src/db/**
 task: data-source, posture, support-claim, capability
 keywords: Runtime Posture, separate contracts, MSSQL, T-SQL, Oracle, PL/SQL, Redis, Valkey, Elasticsearch/OpenSearch, _delete_by_query, Safe Mode confirm gate, Runtime Happy Path
-trigger:
-  signal: DBMS 지원 범위 / runtime posture / support claim 변경
-  layer: index
 ---
 
 # Data Source Runtime Posture
 
-Current posture summary lives here only as architecture boundary; product wording
-and evidence detail live in product/contributor docs. 상위 계약과 layer rule 은
-[data source architecture](../memory.md) 를 본다.
+아키텍처 경계 요약입니다. 제품 지원 문구와 세부 증거는 [docs/product/README.md](../../../../../docs/product/README.md)가 소유합니다.
 
-MSSQL is active for lifecycle, bounded query/result, primary-key row edit,
-bounded structured table/index/constraint DDL, catalog/workbench metadata,
-representative Runtime Happy Path smoke, live cached catalog-aware completion,
-and bounded static parser/Safe Mode metadata. SQL Server TLS-required workflow,
-SQLCMD/admin/security/backup/jobs/users/roles, broader auth/encryption, instance
-discovery, and full T-SQL semantic parity remain separate contracts.
+- **MSSQL**: lifecycle, bounded query/result, PK row edit, bounded structured table/index/constraint DDL, catalog/workbench metadata, Runtime Happy Path smoke, cached catalog completion, bounded static parser/Safe Mode 활성. TLS-required 워크플로, SQLCMD/admin/security/backup/jobs/users/roles, instance discovery, 전체 T-SQL parity는 별도 계약입니다.
+- **Oracle**: service-name·SID·wallet-mTLS·TNS connect descriptor·wallet-less 1-way TCPS(`connect_config` 단일 신뢰 경계), bounded catalog/query/cancel/tabular, key-projected `editRows`, bounded structured DDL, read-only trigger/PL/SQL source, Runtime Happy Path smoke 활성. `tnsnames.ora` alias, skip-verify TLS(드라이버 미지원), switch database, raw DDL/admin, trigger/PL/SQL 작성, 전체 parser/completion은 별도 계약입니다.
+- **Redis / Valkey**: bounded 연결, key browse, value preview, command-query 활성. Redis는 지원 패널 경로의 직접 key mutation 제어 활성. Valkey는 별도 증거 전까지 직접 mutation 제어와 전체 Redis 호환을 주장하지 않습니다.
+- **Elasticsearch / OpenSearch**: live HTTP 연결, catalog/index detail, bounded live `_search`, backend Search DSL 검증, Runtime Happy Path smoke, delete-by-query safety plan 및 Safe Mode confirm gate 뒤의 live `_delete_by_query` 활성. index/settings admin API와 wildcard/`_all` 삭제는 보류입니다.
+- **미래 후보**: Cassandra/Scylla, DynamoDB, graph, vector, stream은 필수 계약 확정 전까지 active `DatabaseType`/runtime에 추가하지 않습니다.
 
-Oracle is active for service-name lifecycle plus bounded catalog/query/cancel/
-tabular runtime: catalog metadata, SELECT/DML batch execution, cooperative
-cancellation, and table-data query through the bounded runtime wrapper. The dial
-also takes a SID and a wallet-mTLS directory (#1065) and, since #2154, a TNS
-connect descriptor and wallet-less 1-way TCPS off the shared sslmode posture —
-all through the one `connect_config` trust boundary. Active beyond the dial:
-key-projected editRows, bounded structured table/index/constraint DDL, read-only
-trigger listing and PL/SQL body/package source (#1072), plus representative
-Runtime Happy Path smoke (#907). tnsnames.ora alias resolution, skip-verify TLS
-(the driver cannot express it), advanced auth, switch database, raw DDL/admin,
-trigger DDL, PL/SQL body/package authoring, full parser/completion,
-sequences/synonyms DDL/admin, DB-level import/backup-restore, profiler/activity,
-users/roles/grants/session/storage, full workbench parity, and full PL/SQL
-executable semantics remain separate contracts.
+## 관련
 
-Redis and Valkey are active KV profiles with bounded connection/key browse/value
-preview and command-query slices. Redis has direct key mutation controls for the
-supported panel paths; Valkey keeps direct key mutation controls and full Redis
-compatibility unclaimed until Valkey-specific evidence promotes them.
-
-Elasticsearch/OpenSearch are active Search profiles for live HTTP connection,
-catalog/index detail, bounded live `_search`, backend Search DSL validation,
-Runtime Happy Path smoke, delete-by-query safety planning, and the live
-`_delete_by_query` execution #1076 promoted behind the Safe Mode confirm gate.
-Embedded fixtures remain contract evidence; index/settings admin APIs and
-wildcard/`_all` delete targets remain deferred.
-
-Cassandra/Scylla, DynamoDB, graph, vector, stream 은
-workflow/profile/connection/language/catalog/result/safety/fixture contract 전
-active `DatabaseType`/profile/runtime 으로 추가하지 않는다.
-
-## Related
-
-- [data source architecture](../memory.md)
-- [adding data source](../adding/memory.md)
+- [data-source](../memory.md) · [adding](../adding/memory.md)
