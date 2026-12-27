@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS connections (
 CREATE INDEX IF NOT EXISTS idx_connections_group_id ON connections(group_id);
 
 -- ---------------------------------------------------------------------------
--- connection_groups — Q20.3 `collapsed` boolean 추가. models/connection.rs:179.
+-- connection_groups — Q20.3 `collapsed` boolean 추가. `src-tauri/table-view-core/src/models/connection.rs#pub collapsed: bool`.
 -- ---------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS connection_groups (
     id          TEXT PRIMARY KEY,
@@ -67,7 +67,7 @@ CREATE TABLE IF NOT EXISTS workspaces (
 );
 
 -- ---------------------------------------------------------------------------
--- mru — Most-Recently-Used connections. cap 5. mruStore.ts:29.
+-- mru — Most-Recently-Used connections. cap 5. `src/stores/mruStore.ts#const MAX_ENTRIES = 5`.
 -- ---------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS mru (
     connection_id   TEXT PRIMARY KEY,
@@ -113,7 +113,7 @@ CREATE INDEX IF NOT EXISTS idx_history_tab
     ON query_history(tab_id) WHERE tab_id IS NOT NULL;
 
 -- ---------------------------------------------------------------------------
--- favorites — Saved queries. favoritesStore.ts:25.
+-- favorites — Saved queries. `src/stores/favoritesStore.ts#connectionId: string | null;`.
 -- ---------------------------------------------------------------------------
 CREATE TABLE IF NOT EXISTS favorites (
     id              TEXT PRIMARY KEY,

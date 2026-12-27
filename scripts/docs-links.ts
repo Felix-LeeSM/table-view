@@ -83,7 +83,7 @@ export const KNOWN_DEAD_LINKS: readonly KnownDeadLink[] = [
   },
 ];
 
-function normalizeRepoPath(path: string): string {
+export function normalizeRepoPath(path: string): string {
   return posix
     .normalize(path.replace(/\\/g, "/"))
     .replace(/^\.\//, "")
@@ -236,7 +236,7 @@ function resolveTarget(sourcePath: string, targetPath: string): string {
  * is deliberate: a link that only one of the two conventions resolves is not
  * reported.
  */
-function normalizeFragment(fragment: string): string {
+export function normalizeFragment(fragment: string): string {
   return fragment
     .toLowerCase()
     .replace(/_/g, "")
@@ -318,7 +318,8 @@ function validate(
   if (!statSync(absolute).isFile()) {
     return issue(`anchor on non-file target ${target}`);
   }
-  // `foo.ts#L12` is a GitHub line range, not a document fragment.
+  // A `#L12` fragment on a source file is a GitHub line range, not a document
+  // fragment.
   if (extname(target).toLowerCase() !== ".md") return null;
 
   let anchors = anchorCache.get(target);

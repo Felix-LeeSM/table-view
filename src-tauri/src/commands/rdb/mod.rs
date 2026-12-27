@@ -47,7 +47,7 @@ use crate::error::AppError;
 /// `AppError::DbMismatch { expected, actual }` — byte-equivalent to the
 /// reference probe inlined in `execute_query_inner`
 /// (`src-tauri/src/commands/rdb/query.rs`). Named, not line-numbered: the old
-/// `query.rs:83–92` range had already drifted onto unrelated helpers.
+/// line-range pointer into `query.rs` had already drifted onto unrelated helpers.
 ///
 /// Hoisted this helper from `schema.rs` to
 /// `mod.rs` so DDL handlers share the same body. `query.rs` still

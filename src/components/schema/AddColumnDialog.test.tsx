@@ -402,7 +402,8 @@ describe("AddColumnDialog (Sprint 236)", () => {
   // Purpose: audit-residual error-branch coverage for AddColumnDialog —
   // preview/commit reject must surface an inline alert while the modal
   // stays open (P4 parity with commit-success). Mirrors the
-  // DropColumnDialog reject pattern (DropColumnDialog.test.tsx:385).
+  // DropColumnDialog reject pattern
+  // (`src/components/schema/DropColumnDialog.test.tsx#PG-error-from-DROP-PK-column surfaces verbatim in previewError`).
   // Issue #1630. (2026-07-24 / 2026-07-17)
   describe("error branches (issue #1630)", () => {
     // Reason: preview reject (previewOnly:true addColumnRequest throws)

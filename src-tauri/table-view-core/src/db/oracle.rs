@@ -439,10 +439,12 @@ impl OracleAdapter {
     ///
     /// `connect_config` still sets `Config::connect_timeout`, but oracle-rs
     /// 0.1.7 never reads it on this path: `Connection::connect_with_config`
-    /// dials with a bare `TcpStream::connect` (`src/connection.rs:782`) and
-    /// then runs `perform_handshake`, whose reads are equally untimed. The
+    /// dials with a bare `TcpStream::connect`
+    /// (`oracle-rs-0.1.7/src/connection.rs#let tcp_stream = TcpStream::connect(&addr).await?;`)
+    /// and then runs `perform_handshake`, whose reads are equally untimed. The
     /// crate's only reader of that field is `TcpTransport`
-    /// (`src/transport/tcp.rs:79`), a type constructed nowhere outside its own
+    /// (`oracle-rs-0.1.7/src/transport/tcp.rs#self.connect_timeout = config.connect_timeout;`),
+    /// a type constructed nowhere outside its own
     /// `#[cfg(test)] mod tests`. Left to the driver, an unreachable host waits
     /// out the OS TCP timeout and a host that accepts but never answers waits
     /// forever.

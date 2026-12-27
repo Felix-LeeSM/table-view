@@ -184,10 +184,11 @@ describe("DataGrid — bottom executed-query strip (Sprint 233)", () => {
   });
 
   // AC-233-04 (c) — `"public"` and `"brief_news_tasks"` are PG double-quoted
-  // identifiers, NOT string literals. `sqlTokenize.ts:213-220` distinguishes
-  // by quote char (`"` → identifier, `'` → string). The rendered DOM must
-  // therefore mark them with the identifier class (`text-foreground`), not
-  // the string class (`text-syntax-string`).
+  // identifiers, NOT string literals. The identifier branch
+  // (`src/lib/sql/sqlTokenize.ts#kind: "identifier", text: sql.slice(i, j)`)
+  // distinguishes by quote char (`"` → identifier, `'` → string). The rendered
+  // DOM must therefore mark them with the identifier class (`text-foreground`),
+  // not the string class (`text-syntax-string`).
   it("classifies PG double-quoted identifiers as identifiers, not strings (AC-233-04)", async () => {
     renderDataGrid();
     await screen.findByText("3 rows");

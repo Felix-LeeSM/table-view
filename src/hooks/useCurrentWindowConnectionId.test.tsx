@@ -98,8 +98,8 @@ describe("useCurrentWindowConnectionId", () => {
 
   it("returns null for an empty conn_id (`workspace-`)", () => {
     // Reason: parseWorkspaceLabel returns null for the degenerate
-    // "workspace-" label (window-label.ts:60). The hook must pass that
-    // decision through unchanged.
+    // "workspace-" label (`src/lib/window-label.ts#if (id.length === 0)`). The
+    // hook must pass that decision through unchanged.
     mockedGetLabel.mockReturnValue("workspace-");
     const { result } = renderHook(() => useCurrentWindowConnectionId());
     expect(result.current).toBeNull();
