@@ -1,100 +1,35 @@
 ---
 title: 코딩 컨벤션
-type: memory
-updated: 2026-07-16
+type: Convention
+description: 디렉터리 depth, 커버리지 게이트, 임시 진단 코드 금지, 커밋 메시지 형식을 정의합니다.
+tags: [layer:L2, topic:conventions]
+updated: 2026-11-19
 keywords: 디렉토리 depth, 포맷 린트 SOT, unwrap(), console.log, Coverage gate, vite.config.ts, pnpm vitest run, pnpm tsc --noEmit, pnpm lint, 금지 사항, Conventional Commits
 ---
 
 # 코딩 컨벤션
 
-Rust / TypeScript / 테스트 / 커밋 / 금지 사항. 작업 전 훑어볼 것.
+Rust·TypeScript 공통 L2 규칙입니다. 언어별 세부 규칙은 [rust](./rust/memory.md), [backend](./backend/memory.md), [react](./react/memory.md), [frontend](./frontend/memory.md)를 봅니다.
 
-## 디렉토리 depth
+## 디렉터리 depth
 
-소스코드 디렉토리에 **파일**(하위 디렉토리 제외)이 10개 이상이면 새 depth 를 추가해
-기능/도메인/레이어 기준으로 그룹화한다. 하위 디렉토리 개수는 무시. `docs/` · `memory/`
-등 문서 영역은 제외.
+소스 디렉터리에 파일(하위 디렉터리 제외)이 10개 이상이면 기능·도메인·레이어 기준으로 하위 디렉터리를 분리합니다(`docs/`, `memory/` 제외).
 
-**Why:** 소스코드는 빈번히 탐색·수정하므로 파일이 한눈에 들어와야 한다. 디렉토리는
-구조적 역할만 하므로 개수는 무관.
+## 테스트 및 커버리지 게이트
 
-## Rust
-
-- 포맷/린트 명령은 [rust](./rust/memory.md) 「포맷팅 / 린트」 가 SOT. 저장소
-  루트가 아니라 workspace root 인 `src-tauri` 에서 돌린다.
-- 에러: `thiserror`로 `AppError` 정의, `Result<T, AppError>` 반환. `unwrap()` 금지 (테스트 제외) — `?` 또는 `map_err` 사용.
-- 공개 API는 `///` 문서 주석.
-- 모듈: `mod.rs`에서 공개 인터페이스 노출, 파일 1개 = 주요 struct/trait 1개, 순환 참조 금지.
-- DB 드라이버는 common lifecycle `DbAdapter` 를 구현하고, query/schema 기능은
-  paradigm trait 로 분리한다: `RdbAdapter`, `DocumentAdapter`, `KvAdapter`,
-  `SearchAdapter`.
-- `DbAdapter` 는 `kind`, `connect`, `disconnect`, `ping`, `cancel_query` 같은
-  lifecycle/capability 공통부만 소유한다. `execute/query/get_tables/get_schema`
-  류 동작은 해당 paradigm trait 에 둔다.
-
-## TypeScript / React
-
-- 함수 컴포넌트만 (class 금지). 파일명 PascalCase, 1파일=1컴포넌트. Props는 `interface` + `export`.
-- 전역 상태는 Zustand 스토어(`src/stores/`, camelCase). 지역 상태는 `useState`/`useReducer`. 서버 상태는 필요 시 TanStack Query.
-- Tailwind 유틸리티 클래스 우선, 커스텀 CSS 최소화, 다크 모드 지원 필수.
-- `any` 금지 — 모르는 타입은 `unknown` + 타입 가드로 좁힘. strict mode 필수.
-
-## 테스트
-
-- 신규 기능/버그 수정은 테스트 동반 필수 (테스트 없는 커밋 금지).
-- Rust: 같은 파일 하단 `#[cfg(test)] mod tests {}` 또는 통합 테스트 — 앱 패키지는 `src-tauri/tests/`, workspace member 는 `src-tauri/<member>/tests/`. 핵심 로직은 adapter/parser/command 별 local coverage target 을 contract 에 적는다.
-- React: Vitest + React Testing Library. 파일은 컴포넌트 옆 `*.test.tsx` 또는 `__tests__/`. Zustand 스토어는 순수 함수처럼.
-- E2E: WebdriverIO + tauri-driver 로 핵심 플로우(연결 생성, 쿼리 실행, 결과 확인). 시나리오 설계 원칙은 [e2e-scenarios](e2e-scenarios/memory.md) 필독.
-- 시나리오 원칙: 비-E2E 는 [testing-scenarios](testing-scenarios/memory.md), E2E 는 [e2e-scenarios](e2e-scenarios/memory.md). 같은 P-시리즈로 일관.
-- Coverage gate: frontend 는 둘을 다 지나야 한다 — `vite.config.ts` 의 고정 바닥
-  (statements 85% / 라인 87% / 함수 87% / 브랜치 78%, `vite.config.ts` 가 SOT) 과
-  그 위 실측치를 잡아 두는 `coverage-baseline.json` 톱니
-  (`scripts/check-coverage-ratchet.mjs` 가 SOT). Rust는 `.github/workflows/ci.yml` 의 llvm-cov 임계값을
-  따른다. 신규·수정 파일도 이 gate 를 낮추는 방향으로 들어가지 않는다.
-- 시나리오 체크: happy path, 빈/누락 입력, 에러 복구, 동시성(빠른 더블 클릭 등), 상태 전이. 이 목록이 전부다.
+- **프론트엔드 커버리지**: `vite.config.ts`의 고정 바닥(statements 85% / lines 87% / functions 87% / branches 78%)과 `coverage-baseline.json` 톱니(`scripts/check-coverage-ratchet.mjs`)를 모두 통과해야 합니다.
+- **Rust 커버리지**: `.github/workflows/ci.yml`의 `--fail-under-*` 임계값을 따릅니다.
 - 변경 후 필수 검증: `pnpm vitest run`, `pnpm tsc --noEmit`, `pnpm lint`.
-
-## 리팩토링 코드 표준
-
-[refactoring](./refactoring/memory.md) sub-room — 4 카테고리
-(B store coupling / D lib·hook 경계 / C hook API shape / A 분해 경계).
-Sprint 189–198 의 모든 refactor / feature 커밋은 본 표준의 규칙을 따른다.
-
-본 표준은 영속. Sprint 189–198 의 시한부 sequencing / smell 카탈로그는
-2026-05-02 Sprint 198 종료로 retire 됐다.
 
 ## 금지 사항
 
-- `unwrap()` 남용 (Rust 테스트 제외).
-- `any` (TypeScript).
-- 민감 정보(비밀번호, API 키) 하드코딩.
-- **임시 진단 코드 커밋** — `console.log` / `console.warn` / `tracing::debug!` / `tracing::warn!` / 임시 단언 / 회귀 확인용 throwaway log. working tree 에서 진단 끝나면 제거. production-grade observability (구조화 logger, telemetry, error reporting) 는 별개 — 명세 + 시나리오 + test 와 함께 들어간다.
-- 직접 DOM 조작 (`document.querySelector` 등).
-- 테스트 없는 새 기능 커밋.
-- `eval()`, `innerHTML` (XSS 위험).
+- `unwrap()` 남용(Rust 테스트 제외), TypeScript `any`, 민감 정보 하드코딩, `document.querySelector` 직접 DOM 조작, `eval()`, `innerHTML`.
+- **임시 진단 코드 커밋 금지**: `console.log`, `console.warn`, `tracing::debug!`, `tracing::warn!` 등 진단용 로그는 커밋 전 제거합니다.
 
-## 커밋 메시지 (Conventional Commits)
+## 커밋 메시지
 
-형식: `type(scope): description`
+Conventional Commits(`type(scope): description`, 타입: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`)을 사용합니다.
 
-타입: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
+## 관련
 
-예:
-
-- `feat(connection): add connection test button`
-- `fix(query): handle empty result set`
-- `refactor(db): extract common adapter logic`
-- `test(connection): add unit tests for PostgreSQL adapter`
-
-## 관련 방
-
-- [architecture](../architecture/memory.md) — 모듈 구조
-- [frontend](./frontend/memory.md) — UI / React 작업 guidance
-- [backend](./backend/memory.md) — Tauri / Rust backend 작업 guidance
-- [e2e-scenarios](e2e-scenarios/memory.md) — E2E 시나리오 설계 8원칙 + CUJ 5종
-- [testing-scenarios](testing-scenarios/memory.md) — 비-E2E 시나리오 설계 9원칙 (unit/component/store/integration/async)
-- [fixture strategy](testing-scenarios/fixtures/memory.md) — fixture-backed support claim / conformance evidence
-- [rust](./rust/memory.md) — Rust 컨벤션 전체
-- [react](./react/memory.md) — React/TS 컨벤션 전체
-- [comments](./comments/memory.md) — 코드 주석 원칙 (간결 · 출처 포인터 · 메타 금지 · 영어 통일)
-- [docs/decisions](../../../docs/decisions/memory.md) — ADR 인덱스. Accepted 가 live policy, Superseded 는 「역사」 절
+- [architecture](../architecture/memory.md) · [frontend](./frontend/memory.md) · [backend](./backend/memory.md) · [rust](./rust/memory.md) · [react](./react/memory.md) · [comments](./comments/memory.md) · [refactoring](./refactoring/memory.md) · [testing-scenarios](./testing-scenarios/memory.md) · [e2e-scenarios](./e2e-scenarios/memory.md)

@@ -1,165 +1,20 @@
+---
+type: reference
+description: H4 RDBMS intelligence(스키마 캐시·ERD·의존성·마이그레이션 영향·스키마 비교) 스모크 매트릭스
+tags: [layer:human, topic:smoke-matrix]
+---
+
 # H4 RDBMS Intelligence Smoke Matrix
 
-Smoke matrix band. Parent index:
-[`docs/contributor-guide/testing-and-quality.md`](../testing-and-quality.md).
-User-visible support boundaries live in
-[`docs/product/known-limitations.md`](../../product/known-limitations.md).
+상위 색인은 [testing-and-quality.md](/docs/contributor-guide/testing-and-quality.md), 로드맵은 [h4.md](/docs/roadmap/h4.md), 제한사항은 [known-limitations.md](/docs/product/known-limitations.md) 입니다.
 
-This matrix is the H4 ERD/SchemaGraph gate. It separates current unit/component
-and dense screenshot smoke evidence so reusable graph claims do not imply
-data compare or migration/apply execution.
-
-## Schema metadata cache owner
-
-Current evidence:
-
-- `src/stores/schemaStore.ts`
-- `src/stores/schemaStore.tableMetadataCache.test.ts`
-- `src/stores/schemaStore.clearForConnection.test.ts`
-
-Current gap / routing:
-
-Current cache owner range is
-schemas/tables/views/functions/postgresExtensions/tableColumnsCache/tableIndexesCache/tableConstraintsCache/triggers.
-New catalog metadata must define cache ownership before UI claim promotion.
-
-## Production ERD graph input
-
-Current evidence:
-
-- `src/components/schema/SchemaErdPanel.tsx`
-- `src/components/schema/SchemaErdPanel.test.tsx`
-- `src/lib/schemaGraphSnapshot.ts`
-- `src/lib/schemaGraphSnapshot.test.ts`
-
-Current gap / routing:
-
-ERD uses schema/table/column cache plus cached/fetched explicit index/constraint
-metadata for visible tables. `ColumnInfo` PK/FK/CHECK metadata remains a
-synthetic fallback when explicit metadata is absent.
-
-## Reusable SchemaGraph extraction and FK semantics
-
-Current evidence:
-
-- `src/lib/schemaGraph.ts`
-- `src/lib/schemaGraph.test.ts`
-- `src/lib/schemaGraphRelationships.ts`
-- `src/lib/schemaGraphRelationships.test.ts`
-
-Current gap / routing:
-
-RDB catalog/FK semantics are current scope. Other paradigms may expose catalog
-graphs later, but must not pretend to be RDB schemas.
-
-## ERD canvas interactions
-
-Current evidence:
-
-- `src/components/schema/SchemaErdCanvas.test.tsx`
-- `src/components/schema/erdGraphModel.test.ts`
-- `e2e/smoke/erd-dense.spec.ts`
-
-Current gap / routing:
-
-The canvas is `@xyflow/react` with `elkjs` `layered` auto-layout (ADR 0054).
-Table cards, FK edges, search, select, node drag, canvas zoom/pan, fit, focus,
-and highlight are local diagram interactions. The dense ERD smoke opens a seeded
-PostgreSQL graph on desktop and narrow viewports, asserts nodes, FK edges,
-FK-direction layering, search, selection, node drag, zoom and fit, and captures
-non-empty screenshot artifacts. Card detail follows the ADR 0054 (2) three-step
-semantic zoom (table box / key columns / every column); the step a card is
-standing at is asserted in `SchemaErdCanvas.test.tsx` by pinning the level,
-because jsdom gives React Flow no pane size and the fitted zoom it produces is
-an artifact of React Flow's fallback dimensions. No smoke asserts which step a
-real viewport lands on. Layout persistence, viewport virtualization, and focus
-filters are separate follow-up issues.
-
-## Read-only dependency view
-
-Current evidence:
-
-- `src/components/schema/SchemaErdDependencyView.tsx`
-- `src/components/schema/SchemaErdCanvas.test.tsx`
-- `src/components/schema/SchemaErdPanel.test.tsx`
-
-Current gap / routing:
-
-Selected ERD tables show incoming/outgoing FK tables/columns, related
-indexes/constraints, CHECK expressions, and visible metadata/SchemaGraph
-diagnostics. Empty, diagnostic, and non-RDB unsupported states have focused
-component evidence.
-
-## Migration impact summaries
-
-Current evidence:
-
-- `src/lib/schemaGraphSelectors.test.ts`
-- `src/components/structure/SqlPreviewDialog.test.tsx`
-- `src/components/schema/DropTableDialog.test.tsx`
-- `src/components/schema/DropColumnDialog.test.tsx`
-- `src/components/structure/IndexesEditor.test.tsx`
-- `src/components/structure/ConstraintsEditor.test.tsx`
-
-Current gap / routing:
-
-Table, column, constraint, and index removal previews show cached SchemaGraph
-impact summaries for dependent tables/columns/indexes/constraints/FKs and
-metadata diagnostics. Current evidence is pure selector plus affected
-dialog/editor component coverage; no desktop smoke claim is made.
-
-## Read-only schema diff
-
-Current evidence:
-
-- `src/lib/schemaGraphDiff.test.ts`
-- `src/components/schema/SchemaGraphDiffPanel.test.tsx`
-- `src/components/schema/SchemaErdPanel.test.tsx`
-
-Current gap / routing:
-
-Same-source and cross-source cached RDBMS snapshots compare through SchemaGraph
-for table, column, index, constraint, and FK add/remove/change groups with
-stable ordering. The panel is read-only and does not claim migration/apply
-execution, data compare, import/export, admin, or DuckDB registered-file-alias
-support.
-
-## FK row navigation boundary
-
-Current evidence:
-
-- `src/components/datagrid/DataGridTable.fk-navigation.test.tsx`
-- `src/components/datagrid/DataGridTable.parseFkReference.test.ts`
-
-Current gap / routing:
-
-FK row navigation remains the DataGrid foreign-key cell/icon path. ERD
-interactions are not FK row navigation claims.
-
-## Future data compare surfaces
-
-Current evidence:
-
-- `docs/ROADMAP.md`
-- `memory/engineering/architecture/data-source/memory.md`
-
-Current gap / routing:
-
-Future data compare surfaces must reuse `SchemaGraph`/catalog input and avoid
-duplicate catalog parsing before support claims widen.
-
-## Runtime E2E smoke inventory
-
-Current evidence:
-
-This matrix, `.github/workflows/e2e-smoke.yml`,
-`e2e/fixtures/postgresql/query/seed.sql`, and `e2e/smoke/erd-dense.spec.ts`
-
-Current gap / routing:
-
-The wired dense ERD smoke opens a seeded PostgreSQL schema, verifies table
-nodes, FK edges, the accessible name each edge carries (relationship sentence
-plus its cardinality mark), elkjs FK-direction layering, search, selection,
-node drag, canvas zoom and fit, desktop and narrow viewport behavior, metadata
-fetch stability, and non-empty screenshot artifacts. It does not claim FK row
-navigation through ERD, schema diff, migration impact, or data compare.
+| Surface | Current evidence | Gap / routing |
+|---|---|---|
+| Schema metadata cache | `src/stores/schemaStore.ts`, `src/stores/schemaStore.{tableMetadataCache,clearForConnection}.test.ts` | schemas/tables/views/functions/postgresExtensions/tableColumnsCache/tableIndexesCache/tableConstraintsCache/triggers 를 소유합니다. |
+| Production ERD graph input | `src/components/schema/SchemaErdPanel.{tsx,test.tsx}`, `src/lib/schemaGraphSnapshot.{ts,test.ts}` | 스키마 캐시와 명시적 인덱스·제약을 사용하며 `ColumnInfo` PK/FK/CHECK 는 합성 폴백으로 유지합니다. |
+| Reusable `SchemaGraph` | `src/lib/schemaGraph{,Relationships}.{ts,test.ts}` | RDB 카탈로그·FK 시맨틱 전용 재사용 계층입니다. |
+| ERD canvas interactions | `src/components/schema/{SchemaErdCanvas,erdGraphModel}.test.tsx`, `e2e/smoke/erd-dense.spec.ts` | `@xyflow/react` + `elkjs` `layered` 자동 배치(ADR 0054). dense ERD 스모크는 데스크톱·좁은 뷰포트에서 렌더, FK 방향 레이어링, 검색·선택·드래그·줌·맞춤·스크린샷을 증명합니다. 3단계 semantic zoom 은 jsdom 고정 테스트로 검증하며 레이아웃 영속·가상화·필터는 후속입니다. |
+| Read-only dependency view | `src/components/schema/SchemaErdDependencyView.tsx`, `src/components/schema/SchemaErd{Canvas,Panel}.test.tsx` | 선택 테이블의 수신·발신 FK, 인덱스·제약, CHECK, 메타데이터 진단을 표시합니다. |
+| Migration impact summaries | `src/lib/schemaGraphSelectors.test.ts`, `src/components/structure/{SqlPreviewDialog,IndexesEditor,ConstraintsEditor}.test.tsx`, `src/components/schema/Drop{Table,Column}Dialog.test.tsx` | 삭제 미리보기에서 캐시 기반 `SchemaGraph` 영향 요약을 표시합니다(단위·컴포넌트 근거, 스모크 미포함). |
+| Read-only schema diff | `src/lib/schemaGraphDiff.test.ts`, `src/components/schema/SchemaGraphDiffPanel.test.tsx` | 캐시된 동일·교차 RDBMS 스냅샷의 읽기 전용 차이를 비교합니다. 적용·마이그레이션 실행이나 데이터 비교는 범위 밖입니다. |
+| FK row navigation & data compare | `src/components/datagrid/DataGridTable.{fk-navigation,parseFkReference}.test.tsx`, [docs/ROADMAP.md](/docs/ROADMAP.md) | FK 행 탐색은 DataGrid 셀·아이콘 경로가 소유합니다. 향후 data compare 는 `SchemaGraph` 를 재사용하고 중복 카탈로그 파싱을 금지합니다. |
