@@ -1,8 +1,10 @@
 //! #1649 (ADR 0058) — `verify-ca` without a CA file must fail closed.
 //!
 //! `verify-ca` means "also trust this private CA": sqlx 0.8.6 seeds the root
-//! store with the bundled Mozilla roots (`sqlx-core-0.8.6/src/net/tls/
-//! tls_rustls.rs:141`) and `add()`s the user's PEM on top (`:153`) — the anchor
+//! store with the bundled Mozilla roots
+//! (`sqlx-core-0.8.6/src/net/tls/tls_rustls.rs#let mut cert_store = certs_from_webpki();`)
+//! and `add()`s the user's PEM on top
+//! (`sqlx-core-0.8.6/src/net/tls/tls_rustls.rs#cert_store.add(cert)`) — the anchor
 //! set can only grow. A `verify-ca` posture carrying no CA file therefore
 //! resolves to *exactly* the `verify-full` the user chose not to pick, while the
 //! stored vocabulary keeps claiming a private trust anchor that does not exist.

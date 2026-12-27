@@ -170,14 +170,15 @@ export default function RecentConnections({
           path. It also now sits directly beneath each row's remove button, so
           a hand aiming at one entry can easily wipe all of them. The
           destructive confirm convention
-          (`memory/engineering/conventions/frontend/memory.md:64-65`) offers
+          (`memory/engineering/conventions/frontend/memory.md#ui-원칙`) offers
           `ConfirmDestructiveDialog`, which demands `sqlPreview`/`statements`/
           `paradigm` and fires `execute_query_dry_run` as a `DryRunPreview` —
           SQL-only, so it does not fit here. So this uses the convention's
           other accepted shape, the AlertDialog preset
           (`role="alertdialog"`) — exactly what `ConnectionItem` deletion and
           `ConnectionGroup` deletion in the same feature use. No 150ms arm:
-          the convention (`:65-66`) requires the arm only for
+          the convention (`memory/engineering/conventions/frontend/memory.md#ui-원칙`)
+          requires the arm only for
           `ConfirmDestructiveDialog` and the RDB `SqlPreviewDialog`, so this
           dialog is out of scope. */}
       <AlertDialog

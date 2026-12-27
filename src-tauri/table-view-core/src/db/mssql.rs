@@ -160,14 +160,17 @@ impl MssqlAdapter {
         // `verify-ca` hands the user's CA to `Config::trust_cert_ca`. Under the
         // `native-tls` feature this repo builds with, that reaches
         // `TlsConnector::add_root_certificate`
-        // (`tiberius-0.12.3/src/client/tls_stream/native_tls_stream.rs:35`) —
-        // an *additional* anchor on top of the system store, with hostname
+        // (`tiberius-0.12.3/src/client/tls_stream/native_tls_stream.rs#builder = builder.add_root_certificate(c);`)
+        // — an *additional* anchor on top of the system store, with hostname
         // verification untouched (`danger_accept_invalid_hostnames` is set only
-        // on the `TrustAll` arm, `:50`). Same widening semantics as the sqlx
-        // adapters, so the `db::tls` reasoning carries over unchanged.
+        // on the `TrustAll` arm,
+        // `tiberius-0.12.3/src/client/tls_stream/native_tls_stream.rs#builder = builder.danger_accept_invalid_hostnames(true);`).
+        // Same widening semantics as the sqlx adapters, so the `db::tls`
+        // reasoning carries over unchanged.
         //
         // `trust_cert_ca` panics if `trust_cert` ran first
-        // (`config.rs:152-158`); it cannot here, because `trust_cert` is reached
+        // (`tiberius-0.12.3/src/client/config.rs#pub fn trust_cert_ca(&mut self, path: impl ToString) {`);
+        // it cannot here, because `trust_cert` is reached
         // only for `skip_verify()` (`require`) and `verify-ca` is a verifying
         // posture. The two arms are mutually exclusive by construction.
         if config.ssl_mode.tls_on() {

@@ -86,9 +86,10 @@ describe("useAutoResolveActiveDb", () => {
   });
 
   // Reason: the core bug — connected PG with no activeDb must auto-select the
-  // first listed DB via `switchActiveDb` → `setActiveDb` (order per
-  // schemaStore.ts:56 contract), landing a non-empty activeDb in the store so
-  // the workspace key stops resolving to `db=""` (2026-07-07).
+  // first listed DB via `switchActiveDb` → `setActiveDb` (order per the
+  // `src/stores/schemaStore.ts#ordering keeps activeDb and the` contract),
+  // landing a non-empty activeDb in the store so the workspace key stops
+  // resolving to `db=""` (2026-07-07).
   it("auto-selects the first database when connected RDB has no activeDb", async () => {
     setFakeWindowConnectionId("c1");
     listDatabasesMock.mockResolvedValue([

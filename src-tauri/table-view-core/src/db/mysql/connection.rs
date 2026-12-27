@@ -99,11 +99,12 @@ impl MysqlAdapter {
     /// `ssl_ca` as an **additional** trust anchor.
     ///
     /// `MySqlSslMode::VerifyCa` is deliberately never chosen: that mode turns
-    /// hostname verification off (`sqlx-mysql-0.8.6/src/connection/tls.rs:64`)
+    /// hostname verification off
+    /// (`sqlx-mysql-0.8.6/src/connection/tls.rs#accept_invalid_hostnames: !matches!(options.ssl_mode, MySqlSslMode::VerifyIdentity)`)
     /// while removing none of the bundled Mozilla roots
-    /// (`sqlx-core-0.8.6/src/net/tls/tls_rustls.rs:141`), so it only gets
-    /// weaker than `VerifyIdentity`, never narrower. The `db::tls` module docs
-    /// carry the evidence. The one reason this is fallible is the fail-closed
+    /// (`sqlx-core-0.8.6/src/net/tls/tls_rustls.rs#let mut cert_store = certs_from_webpki();`),
+    /// so it only gets weaker than `VerifyIdentity`, never narrower. The `db::tls`
+    /// module docs carry the evidence. The one reason this is fallible is the fail-closed
     /// rejection of `verify-ca` with no CA.
     fn connect_options(config: &ConnectionConfig) -> Result<MySqlConnectOptions, AppError> {
         let options = MySqlConnectOptions::new()
@@ -582,10 +583,11 @@ mod tests {
     fn connect_options_verify_ca_keeps_hostname_verification_and_adds_the_ca() {
         // Reason: #1649 — `MySqlSslMode::VerifyCa` sets
         // `accept_invalid_hostnames = true`
-        // (`sqlx-mysql-0.8.6/src/connection/tls.rs:64`) on a root store that
-        // still holds every bundled Mozilla root — `ssl_ca` is `add()`ed on top
-        // of `certs_from_webpki()`, never substituted for it
-        // (`sqlx-core-0.8.6/src/net/tls/tls_rustls.rs:141` + `:153`). The posture
+        // (`sqlx-mysql-0.8.6/src/connection/tls.rs#accept_invalid_hostnames: !matches!(options.ssl_mode, MySqlSslMode::VerifyIdentity)`)
+        // on a root store that still holds every bundled Mozilla root — `ssl_ca`
+        // is `add()`ed on top of `certs_from_webpki()`, never substituted for it
+        // (`sqlx-core-0.8.6/src/net/tls/tls_rustls.rs#let mut cert_store = certs_from_webpki();`
+        // + `sqlx-core-0.8.6/src/net/tls/tls_rustls.rs#cert_store.add(cert)`). The posture
         // must land on `VerifyIdentity` with the CA as an *extra* anchor. The
         // path assertion is load-bearing: the mode alone would still pass if the
         // `ssl_ca` call were dropped, which is the whole feature. (2026-08-02)
@@ -609,8 +611,8 @@ mod tests {
     fn connect_options_never_select_the_hostname_skipping_mode() {
         // Reason: #1649 — PG parity guard. `MySqlSslMode::VerifyCa` is the one
         // verifying mode sqlx routes through `NoHostnameTlsVerifier`
-        // (`sqlx-core-0.8.6/src/net/tls/tls_rustls.rs:165`); no posture may reach
-        // it. (2026-08-02)
+        // (`sqlx-core-0.8.6/src/net/tls/tls_rustls.rs#if tls_config.accept_invalid_hostnames {`);
+        // no posture may reach it. (2026-08-02)
         for mode in [
             SslMode::Disable,
             SslMode::Prefer,

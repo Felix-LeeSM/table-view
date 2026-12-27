@@ -344,8 +344,9 @@ describe("DataGridToolbar — Sprint 179 paradigm-aware labels (AC-179-03)", () 
 
   it("[AC-179-03b] DOCUMENT_LABELS literal output is unchanged byte-for-byte", () => {
     // Anchors the derived constant's literal strings so DocumentDataGrid
-    // (the existing consumer at DocumentDataGrid.tsx:273-276) sees no
-    // shape drift after the derivation refactor.
+    // (the existing consumer at
+    // `src/components/document/DocumentDataGrid/DocumentGridControls.tsx#rowCountLabel={DOCUMENT_LABELS.rowCountLabel}`)
+    // sees no shape drift after the derivation refactor.
     expect(DOCUMENT_LABELS).toEqual({
       rowCountLabel: "documents",
       addRowLabel: "Add document",
