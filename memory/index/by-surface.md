@@ -22,5 +22,5 @@ updated: 2026-11-19
 | `src/types/queryLanguage.ts`, `src/lib/sql/**`, `src/lib/mongo/**`, `src-tauri/*-parser-core/**` | [Query Language Architecture](/memory/engineering/architecture/query-language/memory.md) |
 | `src-tauri/**/*.rs` | [Backend Guidance](/memory/engineering/conventions/backend/memory.md) · [Rust 컨벤션](/memory/engineering/conventions/rust/memory.md) |
 | `src-tauri/table-view-core/src/db/**` | [Data Source Architecture](/memory/engineering/architecture/data-source/memory.md) · [Adding A Data Source](/memory/engineering/architecture/data-source/adding/memory.md) · [Runtime Posture](/memory/engineering/architecture/data-source/posture/memory.md) |
-| `src-tauri/table-view-core/src/db/fixtures.rs`, `src-tauri/**/tests`, `e2e/fixtures` | [Fixture strategy](/memory/engineering/conventions/testing-scenarios/fixtures/memory.md) |
+| `src-tauri/table-view-core/src/db/fixtures.rs`, `src-tauri/**/tests`, `tests/fixtures/**`, `e2e/fixtures` | [Fixture strategy](/memory/engineering/conventions/testing-scenarios/fixtures/memory.md) |
 | `e2e/**` | [E2E 시나리오 설계 원칙](/memory/engineering/conventions/e2e-scenarios/memory.md) · [코드 주석 원칙](/memory/engineering/conventions/comments/memory.md) |
