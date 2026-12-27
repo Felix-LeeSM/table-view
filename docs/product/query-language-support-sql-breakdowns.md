@@ -1,94 +1,31 @@
+---
+type: ProductReference
+title: SQL Source Support Breakdowns
+description: PostgreSQL, MySQL, MariaDB의 runtime, parser/safety, completion, routine smoke 세부 분리 기준을 정리합니다.
+tags: [layer:L3, topic:query-language]
+updated: 2026-11-19
+---
+
 # SQL Source Support Breakdowns
 
-Child page of
-[`docs/product/query-language-support.md`](query-language-support.md).
+[`query-language-support.md`](query-language-support.md)의 하위 페이지입니다.
 
-## PostgreSQL SQL Support Breakdown
+## PostgreSQL SQL
 
-- Runtime: connection, catalog/table data, raw SELECT/EXPLAIN row results,
-  plan-only `EXPLAIN (FORMAT JSON)`, DML batches, query cancellation, and
-  raw-query grid edit paths are active through the PostgreSQL adapter.
-- Parser / safety: bounded SQL slices, destructive/warn/info classification,
-  raw DDL preview, grid-edit preview, and EXPLAIN inner statement analysis are
-  tested. Extension-tolerant syntax is structural, not full extension semantic
-  validation.
-- Completion / autocomplete: common SQL vocabulary, schema objects, shell/meta
-  command suggestions, and curated installed-extension packs are available.
-  Installed extension inventory gates known packs such as `pgcrypto` and
-  `fuzzystrmatch`; the app does not enumerate every extension-provided symbol.
-- Routine smoke: GitHub Runtime Happy Path covers connect/browse/edit/query,
-  Explain, installed-extension-gated completion, Safe Mode, and cancellation
-  for PostgreSQL on Ubuntu.
+- **Runtime**: connection, catalog/table data, raw SELECT/EXPLAIN, plan-only `EXPLAIN (FORMAT JSON)`, DML batch, cancellation, raw-query grid edit 활성.
+- **Parser / safety**: bounded SQL 슬라이스, destructive/warn/info 분류, raw DDL preview, EXPLAIN 내부 구문 분석(확장 구문은 구조적 허용).
+- **Completion**: 기본 SQL, 스키마 객체, shell/meta, 설치된 확장 팩(`pgcrypto`, `fuzzystrmatch` 등).
+- **Routine smoke**: Ubuntu Runtime Happy Path가 connect/browse/edit/query, Explain, 확장 자동완성, Safe Mode, cancellation을 검증.
 
-## MySQL SQL Support Breakdown
+## MySQL SQL
 
-This breakdown keeps runtime, parser/safety, autocomplete, and routine smoke
-claims separate.
+- **Runtime**: connection, browse, SELECT, DML batch, cancel, backtick 기반 PK-projected row edit 활성.
+- **Parser / safety**: 공통 SQL + MySQL-family(`LIMIT offset,count`, `ON DUPLICATE KEY UPDATE`, narrow `CALL proc(scalar)`). 저장 루틴 본문, `DELIMITER`, `LOAD DATA`는 명시 미지원.
+- **Completion**: Rust/WASM 카탈로그 기반 schema/table/view/column/routine 자동완성(에디터 보조 전용).
+- **Routine smoke**: connect, browse, SELECT, DML batch, row edit, cancel/retry, Structure table/index/FK DDL preview/execute/readback 검증.
 
-- Runtime: connection, database/table browse, table data reads, raw SELECT, DML
-  batches, cancellation, and key-projected row edits are active through the
-  MySQL adapter. Generated row-edit SQL uses MySQL backtick identifier quoting
-  for schema/table/columns, primary-key row projection for UPDATE/DELETE, and
-  covered JSON/scalar/null coercion in preview/commit/discard paths.
-- Parser / safety: common SQL plus targeted MySQL-family slices are tested;
-  stored routine/event bodies, routine control-flow fragments, `DELIMITER`, and
-  `LOAD DATA` are explicit unsupported editor/backend boundaries.
-- Completion / autocomplete: MySQL uses the Rust/WASM catalog path for current
-  connection/database schema, table/view, column, and routine suggestions.
-  Schema-qualified object/routine prefixes and MySQL backtick identifier
-  contexts are covered. Suggestions do not imply parser/Safe Mode or backend
-  runtime support for unsupported routine bodies or scripting.
-- Routine smoke: GitHub Runtime Happy Path covers connect, seeded table browse,
-  SELECT, DML batch, row edit, cancellation/retry, history/source labels,
-  tabular result rendering, and bounded Structure table/index/FK DDL
-  preview/execute/catalog readback for MySQL on Ubuntu. It is a baseline smoke
-  claim, not broader procedure-management, trigger CRUD, completion-runtime,
-  admin, import/export, or MySQL Workbench parity.
+## MariaDB SQL
 
-## MariaDB SQL Support Breakdown
-
-- Runtime: MariaDB uses a distinct `mariadb` connection/profile identity and a
-  MariaDB engine fixture while reusing the MySQL-family adapter path for the
-  current baseline. Catalog/workbench metadata browse covers tables, views,
-  columns, indexes, constraints/FKs, and routine metadata through the shared
-  adapter with MariaDB-specific smoke seed/category evidence. Key-projected row
-  edits and bounded table/index/constraint DDL use the MySQL-family SQL emitter
-  path with MariaDB-specific test evidence.
-- Shared MySQL-family paths: MariaDB intentionally routes through
-  `MysqlAdapter::new_mariadb()` from `make_adapter`, the runtime
-  `src-tauri/table-view-core/src/db/mysql/**` catalog/query/edit/cancel implementation, the
-  shared `src-tauri/src/commands/connection/crud.rs` connection-test path, the
-  MySQL CodeMirror dialect, the MySQL-family parser/Safe Mode scripting
-  boundary, the `mysql-client` completion shell family, and the
-  `MYSQL_FAMILY_CAPABILITIES` / adapter-conformance family.
-- Parser / safety: MariaDB shares the tested MySQL-family parser/Safe Mode
-  boundary today, including explicit unsupported scripting/file-import
-  guardrails. For `RETURNING`, the parser/Safe Mode decision is structural:
-  `INSERT ... RETURNING` stays additive info-tier, bounded `UPDATE`/`DELETE ...
-  RETURNING` stays warn-tier, and WHERE-less `UPDATE`/`DELETE ... RETURNING`
-  stays danger-tier. This is not a runtime/version gate.
-- Completion / autocomplete: MariaDB shares MySQL-family vocabulary and exposes
-  the keyword-level profile/completion `RETURNING` delta for unknown server
-  versions and known MariaDB versions at `>= 10.0.5`; known older versions
-  suppress the suggestion. That delta is not a runtime support guarantee.
-- MariaDB-specific deltas: the active adapter still reports `mariadb`, the
-  profile/dialect id remains `mariadb`, CHECK/constraint catalog promotion
-  requires MariaDB version evidence at `>= 10.2.1`, and `RETURNING` remains
-  profile/completion plus structural parser/Safe Mode evidence only. Focused
-  `mariadb:11` integration characterizes the current server-resolved runtime
-  boundary: `DELETE ... RETURNING` deletes the targeted row, but the shared
-  adapter exposes no returned rows and no affected-row count. The app only uses
-  MariaDB `>= 10.0.5` as a keyword completion-suggestion gate and does not add
-  a MariaDB `RETURNING` runtime/version support claim.
-- Current boundary: MariaDB docs and the testing matrix separate live
-  engine smoke, focused shared-path tests, parser/Safe Mode structure, and
-  autocomplete evidence from future MariaDB-only runtime/admin/import/export
-  promotion slices.
-- Routine smoke: GitHub Runtime Happy Path covers connect, seeded table browse,
-  catalog metadata browse, SELECT, DML batch, row edit, cancellation/retry,
-  history/source labels, tabular result rendering, and bounded Structure
-  table/index/FK DDL preview/execute/catalog readback for MariaDB on Ubuntu.
-  It is a bounded workbench smoke claim for the intentional MySQL-family SQL
-  path under MariaDB identity, not broader MariaDB-only syntax, procedure body
-  authoring/management, trigger CRUD, completion-runtime, admin, import/export,
-  or full vendor CLI/admin parity.
+- **Runtime & Shared Paths**: `mariadb` 프로필과 별도 엔진 smoke를 유지하면서 `MysqlAdapter::new_mariadb()`, `src-tauri/table-view-core/src/db/mysql/**`, `MYSQL_FAMILY_CAPABILITIES`를 의도적으로 공유.
+- **MariaDB Deltas**: CHECK 힌트는 `>= 10.2.1`, `RETURNING` 키워드 자동완성은 `>= 10.0.5`(미만 버전 억제) 및 구조적 Safe Mode 분류만 제공(`mariadb:11`에서 `DELETE ... RETURNING`은 DML envelope 반환, returned-row claim 없음).
+- **Routine smoke**: MariaDB 엔진 픽스처 기준 connect, catalog/workbench browse, SELECT, DML batch, row edit, cancel/retry, Structure table/index/FK DDL 검증.
