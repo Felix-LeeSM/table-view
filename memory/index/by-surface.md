@@ -18,9 +18,9 @@ updated: 2026-11-19
 | `src/**/*.css` | [Frontend Guidance](/memory/engineering/conventions/frontend/memory.md) |
 | `src/stores/**`, `src/hooks/useCurrentWindowConnectionId.ts`, `src-tauri/src/events.rs`, `src-tauri/src/storage/**`, `src-tauri/table-view-core/src/storage/**` | [State Management Architecture](/memory/engineering/architecture/state-management/memory.md) |
 | `src/components/{workspace,query,rdb,document,datagrid}/**`, `src/components/layout/BottomPanel.tsx`, `src/components/shared/QuickLookPanel/**` | [Cross-paradigm UI Parity](/memory/product/ui-parity/memory.md) |
-| `src/lib/**`, `src/types/dataSource*`, `src/types/queryLanguage*` | [Data Source Architecture](/memory/engineering/architecture/data-source/memory.md) · [Adding A Data Source](/memory/engineering/architecture/data-source/adding/memory.md) |
+| `src/lib/**`, `src/types/dataSource*`, `src/types/queryLanguage*`, `tests/fixtures/**` | [Data Source Architecture](/memory/engineering/architecture/data-source/memory.md) · [Adding A Data Source](/memory/engineering/architecture/data-source/adding/memory.md) |
 | `src/types/queryLanguage.ts`, `src/lib/sql/**`, `src/lib/mongo/**`, `src-tauri/*-parser-core/**` | [Query Language Architecture](/memory/engineering/architecture/query-language/memory.md) |
 | `src-tauri/**/*.rs` | [Backend Guidance](/memory/engineering/conventions/backend/memory.md) · [Rust 컨벤션](/memory/engineering/conventions/rust/memory.md) |
 | `src-tauri/table-view-core/src/db/**` | [Data Source Architecture](/memory/engineering/architecture/data-source/memory.md) · [Adding A Data Source](/memory/engineering/architecture/data-source/adding/memory.md) · [Runtime Posture](/memory/engineering/architecture/data-source/posture/memory.md) |
-| `src-tauri/table-view-core/src/db/fixtures.rs`, `src-tauri/**/tests`, `tests/fixtures/**`, `e2e/fixtures` | [Fixture strategy](/memory/engineering/conventions/testing-scenarios/fixtures/memory.md) |
+| `src-tauri/table-view-core/src/db/fixtures.rs`, `src-tauri/**/tests`, `e2e/fixtures` | [Fixture strategy](/memory/engineering/conventions/testing-scenarios/fixtures/memory.md) |
 | `e2e/**` | [E2E 시나리오 설계 원칙](/memory/engineering/conventions/e2e-scenarios/memory.md) · [코드 주석 원칙](/memory/engineering/conventions/comments/memory.md) |

@@ -15,7 +15,7 @@ keywords: DataSourceProfile, DATA_SOURCE_PROFILES, DatabaseType, DataParadigm, a
 
 ## Profile · Parity · Capability
 
-- `DATA_SOURCE_PROFILES`는 모든 `DatabaseType`을 포함하지만, profile 존재가 runtime 지원을 뜻하지 않습니다. 연결 다이얼로그·런타임 노출은 `capabilities.connection.test`로 gate합니다.
+- `DATA_SOURCE_PROFILES`는 모든 `DatabaseType`을 포함하지만, profile 존재가 runtime 지원을 뜻하지 않습니다. 연결 다이얼로그·런타임 노출은 `capabilities.connection.test`로 gate합니다. Capability가 없으면 UI는 hide/disable과 fallback을 보여주고, runtime optimistic failure를 기본 동작으로 만들지 않습니다.
 - TS/Rust strict profile parity의 SOT는 `tests/fixtures/data-source-profile-parity.report.json`이며, CI에서는 `src/types/dataSourceProfileParity.test.ts`만 실행됩니다(`src-tauri/tests/data_source_profile_parity.rs`는 CI `--test` 목록 밖).
 - Rust `adapter_contract.capabilities`의 SOT는 `make_adapter`가 연결하는 실제 production adapter입니다(SQLite와 Oracle 모두 wired adapter가 구조 DDL을 실행하므로 `RelationalSchemaMutation`을 선언).
 - **Capability gate는 UI 단층**입니다(#1618): command layer는 `edit.*` capability를 재검증하지 않고 paradigm(`as_*()?`)과 safety만 강제하므로, mutation 진입점에는 버튼 숨김 외 로컬 가드를 한 겹 더 둡니다.

@@ -25,6 +25,11 @@ keywords: 착수 전 체크리스트, noise, narration, 전칭, fail-open, 역�
 | Grep·로그 | 정확한 패턴 + `\| head -N`, `tail -N` (`cat <large.log>` 금지) |
 | 다중 명령 | `&&` fail-fast 연결 |
 
+## 3. 범위와 막힘
+
+- 이슈 본문이 범위의 SOT이고 구현자는 범위를 넓히지 않습니다([orchestration](../orchestration/memory.md) §4).
+- 막히면 이슈에 코멘트로 묻고 멈춥니다.
+
 ## 5. 착수 전 체크리스트 — 반복 재발한 결함 유형
 
 이 표는 저자가 구현 전에 확인하는 함정 목록이며, 리뷰 blocking 사유 목록([review](../review/memory.md))에 추가되지 않습니다.

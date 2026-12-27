@@ -22,6 +22,7 @@ keywords: cd src-tauri && cargo fmt --all, cargo clippy --workspace, Cargo works
 
 - `thiserror` 기반 `AppError`와 `Result<T, AppError>`를 반환하고 테스트 외 `unwrap()`을 금지합니다.
 - 공개 API에는 `///` 문서 주석을 달고, `mod.rs`에서 공개 인터페이스를 노출하며 순환 의존을 금지합니다.
+- DB 드라이버는 common lifecycle `DbAdapter`를 구현하고 query·schema 기능은 paradigm trait(`RdbAdapter`, `DocumentAdapter`, `KvAdapter`, `SearchAdapter`)으로 분리합니다. `DbAdapter`는 `kind`, `connect`, `disconnect`, `ping`, `cancel_query` 같은 lifecycle/capability 공통부만 소유하며, `execute_sql`·`find` 같은 query·schema 동작은 paradigm trait에 둡니다.
 - DB I/O는 `async fn`, 블로킹 작업은 `spawn_blocking`, async 내 lock은 `tokio::sync::Mutex`를 씁니다.
 
 ## 테스트 · Mutation

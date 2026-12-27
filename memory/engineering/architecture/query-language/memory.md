@@ -28,6 +28,7 @@ keywords: QUERY_LANGUAGE_REGISTRY, queryLanguage.ts, mongosh, redis-command, sea
 
 - hot path는 IPC를 타지 않으며, 배경 catalog fetch 결과를 `text`·cursor·dialect·serverVersion·capability·normalized catalog slice와 함께 WASM core로 넘겨 CodeMirror `Completion[]`을 생성합니다.
 - 내장 어휘는 Rust/WASM core가, 확장 어휘는 detected capability pack이 활성화합니다.
+- Shell/meta command는 SQL grammar에 섞지 않습니다.
 
 ## 관련
 
