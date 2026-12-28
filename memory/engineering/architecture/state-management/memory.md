@@ -1,80 +1,38 @@
 ---
 title: State Management Architecture
-type: memory
-updated: 2026-06-12
+type: Architecture
+description: 상태 저장 매체 선택 규칙, workspace identity, dirty/close 게이트, cross-window sync 정책을 정의합니다.
+tags: [layer:L2, topic:state-management]
+updated: 2026-11-19
 surface: src/stores/**, src/hooks/useCurrentWindowConnectionId.ts, src-tauri/table-view-core/src/storage/**, src-tauri/src/storage/**, src-tauri/src/events.rs
 task: state-management, persistence, cross-window, local-storage, sqlite
 keywords: cross-window, localStorage, SQLite, FOUC, Workspace Identity, focusedConnId, dirtyTabIds, dataGridEditStore, prevent_close, workspace_close, closedTabHistory, reset-to-default
-trigger:
-  signal: 새 state 추가 / persistence 변경 / cross-window sync 변경 / localStorage 사용
-  layer: index
 ---
 
 # State Management Architecture
 
-새 state 는 durability, size, sync-read 필요, cross-window 필요, query 필요, privacy,
-change frequency, loss cost 를 평가한 뒤 매체를 고른다. 과거 분석 원문은 archive 에
-있고, 코딩 중 적용할 SOT 는 이 memory 다.
+## 저장 매체 선택 규칙
 
-## Medium Rules
-
-| Condition | Medium |
+| 조건 | 매체 |
 |---|---|
-| Sensitive secret | encrypted file/keyring path 또는 encrypted SQLite contract |
-| Structured query/search/filter 필요 | SQLite |
-| Live process handle | backend AppState |
-| Ephemeral | memory |
-| Session + cross-window 불필요 | memory |
-| Durable + sync first paint 필요 + small | localStorage cache 가능 |
-| Durable + no sync-read + small/medium | SQLite 또는 current accepted store |
-| Durable + large | SQLite |
+| 민감 시크릿 | 암호화 파일·keyring 또는 암호화 SQLite |
+| 구조화 검색·필터·대용량·영속 로그(query history 등) | SQLite |
+| 라이브 프로세스 핸들 | backend `AppState` |
+| 임시·세션 한정 상태 | 메모리 |
+| 소형 영속 + FOUC 방지 동기 첫 페인트 필수(theme 예외) | `localStorage` 캐시(Safe Mode는 SQLite truth 우선) |
 
-Theme 은 FOUC 때문에 localStorage boot cache 예외를 유지할 수 있다. Safe Mode 는
-FOUC critical 이 아니므로 SQLite truth 를 우선한다.
+## Workspace Identity · 영속 경계
 
-## Workspace Identity
+- `connectionStore.focusedConnId`는 launcher/sidebar 포커스 전용입니다. workspace 작업 경로에서는 창 라벨 `workspace-{connection_id}`와 active db로 만든 `(connId, db)`(`workspaceStore`)만 사용합니다.
+- 쿼리 결과 행·선택 노드·스크롤·dirty 마커는 영속 payload에 넣지 않습니다(`closedTabHistory`는 상한을 두고 결과 payload를 dehydrate).
+- **`dirtyTabIds`와 close 게이트**(#1101, #1204): 편집은 cross-mount `dataGridEditStore`/`rawQueryGridEditStore`에 유지되므로 unmount 시 마커를 지우지 않고 commit·discard·명시 close에서만 해제합니다. 모든 close 경로(탭 X, Cmd+W, 네이티브 창 X/메뉴, disconnect)는 `ConfirmDialog`를 거치며, 네이티브 창 닫기는 `prevent_close` → `window:close-requested` → JS dirty 확인 → `workspace_close` 순서를 탑니다. dirty 판정(`useConnectionHasDirtyTabs`)은 `dirtyTabIds` OR `dataGridEditStore` OR `rawQueryGridEditStore` 3-source OR입니다.
 
-- `connectionStore.focusedConnId` 는 launcher/sidebar focus 신호다.
-- Workspace identity 는 window label 의 `workspace-{connection_id}` 와 active db 로
-  `(connId, db)` 를 만든다.
-- Workspace path 에서 `focusedConnId` 를 작업 identity 로 재도입하지 않는다.
+## Cross-Window Sync · Reset Gate
 
-## Persistence Boundaries
+- Single-instance + in-process Tauri event가 기본이며, store sync는 `SYNCED_KEYS` allowlist만 허용합니다(loading/error/session flag 승격 금지).
+- Schema cache 무효화는 connection-wide, wide, eager 무효화가 기본입니다.
+- 새 영속 UI 상태는 같은 PR에 reset-to-default UI를 포함합니다([product](../../../product/memory.md)).
 
-- Query result rows/columns, selected node, scroll position, dirty markers 같은
-  runtime UI state 는 durable payload 에 넣지 않는다.
-- Query tab 의 SQL text 는 사용자 작업물이므로 persist 할 수 있다.
-- `dirtyTabIds` 는 pending 편집 존재에서 파생되는 window-local signal 이다 (mount
-  상태 아님, #1204). 편집은 cross-mount `dataGridEditStore`/`rawQueryGridEditStore`
-  에 살므로 grid 훅은 unmount 시 marker 를 해제하지 않는다 — pending 이 비면 (commit/
-  discard, mounted 중) 또는 explicit close (`removeTab`/`clearForConnection`) 에서만
-  해제. Boot persisted marker 로 남기지 않는다.
-- Window-local pending edit 를 폐기하는 모든 close 경로 (tab X, Cmd+W, native window
-  X/menu, disconnect) 는 하나의 discard 확인 (`ConfirmDialog`) 을 거친다 (#1101).
-  Native window close 는 backend 가 destroy 하지 않고 `on_window_event` 에서
-  `prevent_close` 후 `window:close-requested` 를 그 창에 `emit_to` → JS 가 dirty 검사
-  + 확인 → `workspace_close` 로만 실제 destroy. 새 close 진입점도 이 게이트를 탄다.
-  연결/창 단위 dirty 판정 (`useConnectionHasDirtyTabs`) 은 3-source OR 다 (#1204):
-  `dirtyTabIds` marker (hydration 시 누락 가능, #1091) OR `dataGridEditStore` non-empty
-  pending entry OR `rawQueryGridEditStore` non-empty pending entry (둘 다 `${connId}::`
-  prefix). 셋 다 pending 편집 존재 기반으로 파생되므로 inactive/unmounted 탭도 잡는다.
-- `closedTabHistory` 는 cap 을 두고 query result payload 를 dehydrate 한다.
-- Query history 처럼 검색/filter/retention 이 필요한 durable log 는 SQLite 로 둔다.
+## 관련
 
-## Cross-Window Sync
-
-- Single-instance + in-process Tauri event 가 기본 모델이다.
-- Store sync 는 allowlist 를 가진다. Loading/error/session-only flag 를 durable 또는
-  broadcast state 로 승격하지 않는다.
-- Schema cache invalidation 은 connection-wide, wide, eager invalidation 을 기본으로
-  한다. Narrow invalidation 은 ROI 가 확인될 때만 추가한다.
-
-## Persistent UI State Gate
-
-새 persistent UI state 는 같은 PR 에 reset-to-default affordance 를 포함한다. Reset
-위치는 [product memory](../../../product/memory.md) 가 소유한다.
-
-## Related
-
-- [frontend state boundary](../../conventions/frontend/memory.md)
-- [historical strategy snapshot](../../../../docs/archives/design-snapshots/state-management-strategy-2026-05-15.md)
+- [frontend](../../conventions/frontend/memory.md) · [product](../../../product/memory.md)

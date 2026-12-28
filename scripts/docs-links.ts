@@ -83,7 +83,7 @@ export const KNOWN_DEAD_LINKS: readonly KnownDeadLink[] = [
   },
 ];
 
-function normalizeRepoPath(path: string): string {
+export function normalizeRepoPath(path: string): string {
   return posix
     .normalize(path.replace(/\\/g, "/"))
     .replace(/^\.\//, "")
@@ -119,7 +119,9 @@ interface LinkReference {
 
 /**
  * Blanks out fenced code blocks, keeping the line count so reported line
- * numbers still match the file. Fences are tracked line by line rather than
+ * numbers still match the file. Exported for `check-signature-refs.ts`, which
+ * reads documents the same way: prose and inline code only, never a fence.
+ * Fences are tracked line by line rather than
  * with one regex: ``` and ~~~ both open a block, only a closing run at least as
  * long ends it, and a fence indented inside a list item still counts. Docs here
  * routinely show markdown samples whose paths are illustrations, not links.
@@ -129,7 +131,7 @@ interface LinkReference {
  * landed too — blanking to end of file would silently drop every link below a
  * stray fence, turning a malformed doc into an unchecked one.
  */
-function blankCodeFences(markdown: string): string[] {
+export function blankCodeFences(markdown: string): string[] {
   const lines = markdown.split(/\r?\n/);
   const blanked = [...lines];
   let openFence: string | null = null;
@@ -198,7 +200,11 @@ export function isExternalTarget(target: string): boolean {
   );
 }
 
-function splitTarget(rawTarget: string): { path: string; anchor: string } {
+/** Path and anchor of a link target, query dropped. Exported for the signature checker's link half. */
+export function splitTarget(rawTarget: string): {
+  path: string;
+  anchor: string;
+} {
   const withoutQuery = rawTarget.split(/[?;]/, 1)[0] ?? rawTarget;
   const hash = withoutQuery.indexOf("#");
   if (hash === -1) return { path: withoutQuery, anchor: "" };
@@ -216,7 +222,8 @@ function decode(path: string): string {
   }
 }
 
-function resolveTarget(sourcePath: string, targetPath: string): string {
+/** Repo-relative path a link target names, resolved against its source. Exported for the signature checker's link half. */
+export function resolveTarget(sourcePath: string, targetPath: string): string {
   const decoded = decode(targetPath);
   if (decoded === "") return sourcePath;
   return normalizeRepoPath(
@@ -236,7 +243,7 @@ function resolveTarget(sourcePath: string, targetPath: string): string {
  * is deliberate: a link that only one of the two conventions resolves is not
  * reported.
  */
-function normalizeFragment(fragment: string): string {
+export function normalizeFragment(fragment: string): string {
   return fragment
     .toLowerCase()
     .replace(/_/g, "")
@@ -318,7 +325,8 @@ function validate(
   if (!statSync(absolute).isFile()) {
     return issue(`anchor on non-file target ${target}`);
   }
-  // `foo.ts#L12` is a GitHub line range, not a document fragment.
+  // A `#L12` fragment on a source file is a GitHub line range, not a document
+  // fragment.
   if (extname(target).toLowerCase() !== ".md") return null;
 
   let anchors = anchorCache.get(target);

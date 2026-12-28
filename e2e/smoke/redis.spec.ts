@@ -89,8 +89,8 @@ describe("Redis smoke", () => {
         // counting what is left. The empty-state string is in the absent list
         // because it embeds the pattern — `No keys match pattern tv:string.`
         // would otherwise satisfy the `tv:string` needle on an empty list
-        // (src/lib/i18n/locales/workspace.ts:242). `tv:hash` and `tv:events`
-        // (#2595) are the other seeded `tv:` keys
+        // (`src/lib/i18n/locales/workspace.ts#No keys match pattern`). `tv:hash`
+        // and `tv:events` (#2595) are the other seeded `tv:` keys
         // (e2e/fixtures/redis/kv/seed.json): a scan pattern widened to `tv:*`
         // keeps them on screen, so their absence is what separates the exact
         // `tv:string` narrowing from a prefix-shaped pattern.

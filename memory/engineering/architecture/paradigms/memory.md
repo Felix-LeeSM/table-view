@@ -1,51 +1,21 @@
 ---
 title: Paradigm UI Heuristics
-type: historical-note
-updated: 2026-06-12
-keywords: Paradigm UI Heuristics, Durable Heuristics, UI slot, Reuse existing slots, key/type/TTL, index/mapping/score/highlight, Not SOT For, delete-by-query, Redis, Valkey, Elasticsearch/OpenSearch, historical context
+type: Reference
+description: RDB, Document, Search, KV 패러다임별 UI 설계 휴리스틱을 정리합니다(지원 현황 SOT 아님).
+tags: [layer:L2, topic:paradigms]
+updated: 2026-11-19
+keywords: Paradigm UI Heuristics, UI slot, key/type/TTL, index/mapping/score/highlight, Not SOT For
 ---
 
 # Paradigm UI Heuristics
 
-이 방은 RDB / Document / Search / KV UI heuristic 만 보존한다. Search, Redis,
-Valkey support state 나 runtime evidence 의 SOT 가 아니다.
+패러다임별 UI 설계 휴리스틱입니다. 지원 현황은 [docs/product/README.md](../../../../docs/product/README.md), 머지 게이트는 [ui-parity](../../../product/ui-parity/memory.md)가 소유합니다.
 
-Current SOT:
+- **질문 우선**: 범용 기능보다 패러다임 고유 질문(RDB 컬럼 타입, Document 문서 구조, Search index·mapping·score·highlight, KV key·type·TTL)이 UI에 1급 개념으로 드러나야 합니다.
+- **슬롯 재사용 조건**: 패러다임 의미가 가려지지 않을 때만 기존 슬롯을 재사용하고, 주 탐색·쿼리 축이 숨으면 새 슬롯을 둡니다.
+- **위험 동작**: 소스별 preview·confirm·safety 계약을 따릅니다.
+- **비소유 범위**: Elasticsearch/OpenSearch·Redis/Valkey 지원 여부와 승격 순서는 여기서 결정하지 않습니다.
 
-- Product support: [docs/product/README.md](../../../../docs/product/README.md)
-- Evidence matrix: [docs/contributor-guide/testing-and-quality.md](../../../../docs/contributor-guide/testing-and-quality.md)
-- Architecture boundary: [data-source](../data-source/memory.md)
-- Future promotion order: [docs/ROADMAP.md](../../../../docs/ROADMAP.md)
+## 관련
 
-Old Phase 7/8 sprint labels, "P0/P2" labels, and frozen wording below are
-historical context only.
-
-## Durable Heuristics
-
-- Start with user question -> UI slot. Do not invent a generic feature before the
-  paradigm-specific inspection question is clear.
-- Paradigm first-class concepts must show in the UI: RDB column type, Document
-  document shape, Search index/mapping/score/highlight, KV key/type/TTL.
-- Reuse existing slots only when the paradigm semantics stay visible. Add a new
-  slot when reuse hides the main navigation/query axis.
-- Dangerous actions use source-specific preview/confirmation/safety contracts.
-  Exact wording and support level live with product docs and source-specific code.
-- Search UI thinking: index/data stream/alias -> mapping/field paths -> bounded
-  search hits/aggregations/sort/source/highlight. Active/deferred support is not
-  decided here.
-- KV UI thinking: database/key namespace -> key type/TTL -> type-aware value
-  preview/edit -> bounded command result. Redis and Valkey claims stay separate.
-
-## Not SOT For
-
-- Whether Elasticsearch/OpenSearch live HTTP, admin APIs, or delete-by-query
-  execution are supported.
-- Whether Redis/Valkey command families, mutation controls, or compatibility rows
-  are supported.
-- Future sprint IDs, old phase labels, or promotion sequencing.
-
-## Related
-
-- [architecture](../memory.md)
-- [conventions](../../conventions/memory.md)
-- [product/ui-parity](../../../product/ui-parity/memory.md) — cross-paradigm UI parity merge rule (이 방 heuristic 의 룰 버전; 자동 게이트는 없고 리뷰어가 머지를 보류한다)
+- [architecture](../memory.md) · [ui-parity](../../../product/ui-parity/memory.md) · [data-source](../data-source/memory.md)

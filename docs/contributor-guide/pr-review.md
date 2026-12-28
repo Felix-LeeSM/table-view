@@ -1,105 +1,29 @@
+---
+type: guide
+description: PR 리뷰어 출력 계약, Red/Green 차단 규칙 포인터, 라운드·머지율 측정 스크립트 안내
+tags: [layer:human, topic:pr-review]
+---
+
 # PR Review
 
-PR review separates automatic gates from qualitative judgement. Lint, typecheck,
-test, CI, and Required Checks are automatic gates; the reviewer reads their
-results and evaluates the PR diff, body, and relevant source of truth.
+PR 리뷰는 자동 게이트(lint, typecheck, test, CI, Required Checks)와 정성 판단을 분리합니다. 리뷰어는 작성자의 working copy 를 수정하지 않으며, 실행 검증이 필요할 때는 PR head 기준 별도 임시 사본을 사용합니다. 상세 행동 계약과 사본 규칙은 [review](/memory/workflow/review/memory.md) 와 [worktree](/memory/runbook/worktree/memory.md) 가 소유합니다.
 
-The reviewer does not edit the author's working copy — neither sources nor build
-output. Verification that needs a working tree runs in a separate throwaway copy
-standing at the PR head.
+## Reviewer Output & Red / Green Rule
 
-`memory/workflow/review/memory.md` 「행동 계약」 is the source of truth for the
-rest of that contract — whether anything is run at all, and which of the
-coordinator and a subreviewer runs which verification — and this page does not
-restate its wording. Building that copy, reclaiming it, and quoting what ran in
-it belong to `memory/runbook/worktree/memory.md` 「리뷰어 사본」, 「책임」, and
-「결과를 인용하는 법」.
-
-## Reviewer Output
-
-The reviewer must leave one integrated scorecard comment on the PR for each
-review round. Per-perspective notes are internal inputs and should not create
-separate PR comments.
-
-The comment must use GitHub-visible evidence only: repo-relative paths, PR URLs,
-commit URLs, or check URLs. Local absolute paths, temporary files, and worktree
-or clone paths are not valid evidence.
-
-## Red / Green Rule
-
-A finding blocks the merge only when it makes `main` worse. Which findings do
-that is a closed list owned by `memory/workflow/review/memory.md` 「행동 계약」 —
-read it there. This page keeps no copy of the list, not even a reworded one:
-whoever edits that Korean source of truth is not reading this English page, so
-a copy here turns false the moment an item is added, dropped, or reordered.
-
-Everything else is non-blocking. What follows from that — who records it, who
-does not repair it in a fix round, and where issues come from — is owned by
-`memory/workflow/delivery/memory.md` 「Node 별 계약」. Read it there. This page
-keeps no copy of it either, for the reason given just above.
-
-A blocking finding must be backed by a counter-example, a command's output, or
-a gate result. "Insufficient evidence" and "not verified for every case" are
-not blocking. Rounds after the first judge only whether the previous round's
-blocking findings were resolved; anything newly discovered is recorded on the
-scorecard, except the runtime, user-data and security case, which blocks
-regardless of round.
-
-Scores are not used. Blocking is decided once, in the integrated scorecard
-comment; per-perspective notes report findings and evidence, not severity.
+- 리뷰 라운드마다 PR 에 통합 스코어카드 코멘트 하나를 남깁니다. 관점별 내부 메모를 별도 코멘트로 올리지 않습니다.
+- 코멘트 근거는 GitHub 에서 보이는 경로·URL(repo-relative path, PR/commit/check URL)만 사용합니다. 로컬 절대 경로나 임시 worktree 경로는 금지합니다.
+- 머지를 차단하는 결함 목록(Red)은 [review](/memory/workflow/review/memory.md) 가, non-blocking 처리와 이슈 등록 계약은 [delivery](/memory/workflow/delivery/memory.md) 가 단일 소유합니다. 이 문서에 사본을 두지 않습니다.
+- 차단 지적은 반례, 명령 출력, 또는 게이트 결과로 뒷받침해야 합니다. 2라운드 이후에는 이전 라운드의 차단 지적 해소 여부만 판정하며, 런타임·사용자 데이터·보안 결함만 라운드와 무관하게 차단합니다.
 
 ## Measuring Rounds And Merge Rate
 
-`scripts/review/measure-rounds.sh` reports how review is actually going. It is
-read-only: it reads the GitHub API and prints numbers, it never comments or
-labels. Nothing schedules it — run it when you want the number.
+`scripts/review/measure-rounds.sh` 는 GitHub API 를 읽기 전용으로 조회해 `rounds_per_merge`, `merge_rate`, `merge_rate_by_files`, 라운드 간격 분포, 일별 추이를 출력합니다.
 
-```
+```bash
 bash scripts/review/measure-rounds.sh --since 2026-06-01
 ```
 
-The first three lines are the contract (`rounds_per_merge`, `merge_rate`,
-`merge_rate_by_files`). After them come the round definition in force, the
-window, whether the scan was truncated, the distribution of the gap *between*
-rounds, a per-day series, and the command that produced the output. Quote that
-command next to the number so a reader can rerun it — a number nobody else can
-reproduce cannot back a blocking finding, so it stays a scorecard note.
-
-Two round definitions exist and both are printed on every run:
-
-- `head-oid` (default since #1968) — one distinct head commit carrying review is
-  one round. Two comments on the same commit are one round, so an implementer
-  reply no longer inflates the count. This is what the `Stop at review round 3`
-  gate acts on.
-- `comments` — one PR comment is one round. The old default, kept behind the
-  flag so numbers measured before #1968 stay reproducible. This repo has a
-  single account, so the API cannot tell a reviewer scorecard from an
-  implementer reply, a session notice, or a "closing this" comment: #1968
-  measured at least 27 of 168 comments that were not rounds.
-
-The script computes both in its `round_events()` jq function, but the gate never
-calls it. The webhook payload carries no head-OID count, so the workflow's
-`Count review rounds by head OID` step runs its own GraphQL query and hands the
-number to the next step's `if:` expression through a step output. That means the
-head-OID definition is implemented twice, and the "gate coupling" step of
-`scripts/review/measure-rounds.test.sh` is what keeps the two in step. It makes
-three assertions: the gate's `Stop at review round 3` condition must read
-`steps.rounds.outputs.rounds`, the counting step must assign a head per comment
-and take `unique | length` over the result, and the script must carry the same
-head-assignment line. It reads those two step bodies rather than the whole
-workflow file, because the same literals also appear in comments and in the
-step's error message, and a file-wide match would sleep through a condition
-swap.
-
-If the GraphQL count fails, the counting step exits non-zero. The gate closes
-red rather than treating a missing count as zero rounds.
-
-Run `bash scripts/review/measure-rounds.sh --help` for the flags, and read the
-"못 재는 것" comment at the bottom of the script before quoting a number: it
-lists what the tool cannot see, starting with blocking sets.
-
-## Source Of Truth
-
-There is no rubric SOT. Workflow
-behavior lives in `memory/workflow/review/memory.md` and delivery merge gating
-lives in `memory/workflow/delivery/memory.md`.
+- **`head-oid` (기본값, #1968 이후)**: 리뷰가 달린 고유 head commit 하나를 1라운드로 셉니다. `Stop at review round 3` 게이트가 사용하는 기준입니다.
+- **`comments`**: PR 코멘트 하나를 1라운드로 세는 구형 기준입니다(#1968 이전 수치 재현용).
+- 워크플로의 `Count review rounds by head OID` 스텝과 스크립트의 계산 정합성은 `scripts/review/measure-rounds.test.sh` 의 gate coupling 테스트가 고정합니다. GraphQL 조회가 실패하면 게이트는 0라운드가 아니라 실패(red)로 종료합니다.
+- 수치를 인용할 때는 재현 명령을 함께 적고, 스크립트 하단의 「못 재는 것」 주석을 먼저 확인합니다.

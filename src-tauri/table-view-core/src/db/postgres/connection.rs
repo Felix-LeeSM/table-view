@@ -112,11 +112,12 @@ impl PostgresAdapter {
     /// trust anchor so a private/self-signed server can be authenticated.
     ///
     /// `PgSslMode::VerifyCa` is deliberately never selected — it turns hostname
-    /// verification off (`sqlx-postgres-0.8.6/src/connection/tls.rs:52`) without
-    /// removing a single bundled Mozilla root
-    /// (`sqlx-core-0.8.6/src/net/tls/tls_rustls.rs:141`), so the posture can only
-    /// be weaker than `VerifyFull`, never narrower. See the `db::tls` module
-    /// docs. Fallible only for the fail-closed
+    /// verification off
+    /// (`sqlx-postgres-0.8.6/src/connection/tls.rs#accept_invalid_hostnames = !matches!(options.ssl_mode, PgSslMode::VerifyFull)`)
+    /// without removing a single bundled Mozilla root
+    /// (`sqlx-core-0.8.6/src/net/tls/tls_rustls.rs#let mut cert_store = certs_from_webpki();`),
+    /// so the posture can only be weaker than `VerifyFull`, never narrower. See
+    /// the `db::tls` module docs. Fallible only for the fail-closed
     /// `verify-ca`-without-a-CA-file rejection, which propagates to every caller
     /// that opens a pool.
     fn connect_options(config: &ConnectionConfig) -> Result<PgConnectOptions, AppError> {
@@ -736,10 +737,12 @@ mod tests {
     fn connect_options_verify_ca_keeps_hostname_verification_and_adds_the_ca() {
         // Reason: #1649 — `PgSslMode::VerifyCa` sets
         // `accept_invalid_hostnames = true`
-        // (`sqlx-postgres-0.8.6/src/connection/tls.rs:52`) on a root store that
-        // still holds every bundled Mozilla root — `ssl_root_cert` is `add()`ed
-        // on top of `certs_from_webpki()`, never substituted for it
-        // (`sqlx-core-0.8.6/src/net/tls/tls_rustls.rs:141` + `:153`). The posture
+        // (`sqlx-postgres-0.8.6/src/connection/tls.rs#accept_invalid_hostnames = !matches!(options.ssl_mode, PgSslMode::VerifyFull)`)
+        // on a root store that still holds every bundled Mozilla root —
+        // `ssl_root_cert` is `add()`ed on top of `certs_from_webpki()`, never
+        // substituted for it
+        // (`sqlx-core-0.8.6/src/net/tls/tls_rustls.rs#let mut cert_store = certs_from_webpki();`
+        // + `sqlx-core-0.8.6/src/net/tls/tls_rustls.rs#cert_store.add(cert)`). The posture
         // must therefore land on `VerifyFull` with the CA as an *extra* anchor.
         // The path assertion is load-bearing: the mode alone would still pass if
         // the `ssl_root_cert` call were dropped, which is the whole feature.
@@ -764,9 +767,9 @@ mod tests {
     fn connect_options_never_select_the_hostname_skipping_mode() {
         // Reason: #1649 — `PgSslMode::VerifyCa` is the one verifying mode sqlx
         // routes through `NoHostnameTlsVerifier`
-        // (`sqlx-core-0.8.6/src/net/tls/tls_rustls.rs:165`). No posture may reach
-        // it, so the hostname binding can never be dropped by a future mapping
-        // edit. (2026-08-02)
+        // (`sqlx-core-0.8.6/src/net/tls/tls_rustls.rs#if tls_config.accept_invalid_hostnames {`).
+        // No posture may reach it, so the hostname binding can never be dropped
+        // by a future mapping edit. (2026-08-02)
         for mode in [
             SslMode::Disable,
             SslMode::Prefer,
