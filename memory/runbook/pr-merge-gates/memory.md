@@ -45,7 +45,7 @@ keywords: BLOCKED, base branch policy prohibits, mergeStateStatus, UNSTABLE, CLE
   - `no review-round narrative in source comments`: `scripts/check-round-narrative.sh`.
   - `(non-blocking) job names carry continue-on-error`: 해당 접미사 잡의 `continue-on-error: true` 확인.
   - `agent contract command blocks do not swallow failures`: `scripts/check-prompt-fail-silently.sh`로 `.agents/`와 `memory/` bash 펜스의 실패 삼킴 검사.
-- **`Frontend Checks`**: 프론트엔드 검사 뒤 `apt steps carry a step timeout`(`scripts/check-apt-timeout.mjs`)으로 `.github/workflows/`의 `apt` 스텝에 `timeout-minutes` 누락 여부를 검사합니다. `Frontend Tests (shard N/3)`이 `scripts/__tests__/check-docs-okf.test.ts`를 돌려 `scripts/check-docs-okf.ts`로 `memory/`·`.agents/`·`docs/`의 OKF 적합성(frontmatter·index·log 형식, 개념 문서 270줄 / 14,000자)을 검사합니다(`pnpm docs:okf`). 같은 shard의 `scripts/__tests__/check-signature-refs.test.ts`는 코드 주석과 bundle 문서의 줄 번호 참조를 걸고 시그니처 참조가 대상에 있는지 봅니다(`pnpm docs:refs`).
+- **`Frontend Checks`**: 프론트엔드 검사 뒤 `apt steps carry a step timeout`(`scripts/check-apt-timeout.mjs`)으로 `.github/workflows/`의 `apt` 스텝에 `timeout-minutes` 누락 여부를 검사합니다. `Frontend Tests (shard N/3)`이 `scripts/__tests__/check-docs-okf.test.ts`를 돌려 `scripts/check-docs-okf.ts`로 `memory/`·`.agents/`·`docs/`의 OKF 적합성(frontmatter·index·log 형식, 개념 문서 270줄 / 14,000자)을 검사합니다(`pnpm docs:okf`). `Frontend Tests (shard N/3)` 행렬 아래에서 `scripts/__tests__/check-signature-refs.test.ts`도 돌아 코드 주석과 bundle 문서의 줄 번호 참조를 걸고 시그니처 참조가 대상에 있는지 봅니다(`pnpm docs:refs`). 어느 파일이 어느 shard에 들어가는지는 vitest가 파일 경로 해시로 정하므로 여기에 적지 않습니다 — red를 진단할 때는 세 shard 로그를 함께 봅니다.
 
 ## 계약
 
