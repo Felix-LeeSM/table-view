@@ -82,7 +82,7 @@ abort는 항상 `OLD`를 뗀 뒤(fail-closed)에 합니다. `gh run watch`는 co
 
 ```
 ## Scorecard (라운드 N)
-| 차원 | 판정 | 근거 (repo-relative path:line · check 결론은 head OID 와 함께) |
+| 차원 | 판정 | 근거 (repo-relative 경로#시그니처 · check 결론은 head OID 와 함께) |
 |---|---|---|
 | ... | ... | ... |
 

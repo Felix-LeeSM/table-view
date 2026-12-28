@@ -52,7 +52,7 @@ test "$(git rev-parse --show-toplevel)" = "<사본 경로>" \
 Closes #<이슈>
 
 ## 무엇을 바꿨나
-- 판정과 그 사유. 코드 동작을 옮기지 말고 자리를 가리킨다 (`path:line`).
+- 판정과 그 사유. 코드 동작을 옮기지 말고 자리를 가리킨다(`경로#시그니처`, 표기는 [documentation](/memory/workflow/documentation/memory.md) 「Evidence portability」).
 
 ## 수용 기준
 - 이슈가 준 명령과 base/head 결과.
