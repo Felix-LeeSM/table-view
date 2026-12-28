@@ -1,27 +1,27 @@
+---
+type: ProductReference
+title: Fixture Coverage Snapshot
+description: 지원 DBMS 12종과 candidate 소스의 로컬 fixture 자산 및 현재 런타임 증거 범위를 정리합니다.
+tags: [layer:L3, topic:product]
+updated: 2026-11-19
+---
+
 # Fixture Coverage Snapshot
 
-Fixture 파일이 존재한다고 해서 support claim 이 넓어지지는 않는다. 현재
-fixture inventory 를 검증하는 자동 테스트는 없다. runtime smoke 는 별도의 CI
-wiring 이 갖추어져 있을 때에만 product evidence 로 승격된다. Fixture/test
-topology SOT 는
-`docs/contributor-guide/fixture-test-topology-inventory.md` 와
-`memory/engineering/conventions/testing-scenarios/fixtures/memory.md` 가 소유한다.
-`docs/archives/audits/refactor-05-support-claims-ledger-2026-06-12.md` 는
-2026-06-12 에 수행한 support-claim audit snapshot 이다. 현재 product support SOT 는 이
-page 와 `known-limitations.md`, `query-language-support.md`, 그리고 testing matrix 다.
+Fixture 파일 존재만으로는 support claim이 넓어지지 않으며, CI wiring과 runtime smoke가 연결된 범위만 제품 증거로 인정합니다. 토폴로지 SOT는 [`docs/contributor-guide/fixture-test-topology-inventory.md`](../contributor-guide/fixture-test-topology-inventory.md)와 [`memory/engineering/conventions/testing-scenarios/fixtures/memory.md`](/memory/engineering/conventions/testing-scenarios/fixtures/memory.md)입니다.
 
-| Source | Fixture asset | Current meaning |
+| Source | Fixture 자산 | 현재 의미 |
 |---|---|---|
-| PostgreSQL | `e2e/fixtures/postgresql/query/seed.sql` | GitHub Runtime Happy Path 의 active RDBMS smoke seed |
-| MySQL | `e2e/fixtures/mysql/query/seed.sql` | wired Runtime Happy Path seed for the connect/browse/query/edit/cancel baseline plus bounded Structure table/index/FK DDL smoke |
-| MariaDB | `e2e/fixtures/mariadb/query/seed.sql` | wired Runtime Happy Path seed for the MariaDB connect/browse/query/edit/cancel baseline plus catalog/workbench probe objects and bounded Structure table/index/FK DDL smoke |
-| SQLite | `e2e/fixtures/sqlite/query/seed.sql` | wired Runtime Happy Path seed for deterministic file create/open, table browse, read query, writable DML, row edit, read-only write rejection, and internal app-state DB rejection |
-| DuckDB | `e2e/fixtures/duckdb/query/seed.sql`, `e2e/fixtures/duckdb/file-analytics/sales.csv` | wired Runtime Happy Path seeds for separate `.duckdb` open/catalog/table browse/raw SELECT/history/read-only evidence and registered deterministic CSV source -> global editor SELECT -> result grid -> `FILE` history/source evidence -> no absolute local path in visible UI. Broader CSV/Parquet/JSON/NDJSON automatic import/export workflow parity remains future work |
-| MongoDB | `e2e/fixtures/mongodb/document/seed.json` | document fixture used by current MongoDB smoke seed path |
-| Redis | `e2e/fixtures/redis/kv/seed.json` | wired Runtime Happy Path seed for Redis DB 2 connect/scan/preview/GET plus guarded string write, TTL, and exact-key delete smoke. Broader stream consumer, cluster/pubsub/modules, admin, and Valkey parity remain future work |
-| Elasticsearch | `e2e/fixtures/elasticsearch/search/seed.json`, `e2e/smoke/elasticsearch.spec.ts`, `src-tauri/table-view-core/src/db/search.rs`, `src-tauri/table-view-core/src/db/search_destructive.rs`, `src-tauri/table-view-core/src/db/search_dsl.rs`, `src-tauri/table-view-core/src/db/search_http.rs`, `src-tauri/table-view-core/src/db/search_live_destructive.rs`, `src-tauri/table-view-core/src/db/search_live_query.rs` | embedded Search fixture contract plus wired Runtime Happy Path smoke for live HTTP connect/auth/TLS, catalog metadata, bounded Search render, delete-by-query preview planning plus live `_delete_by_query` execution behind a Safe Mode confirmation, and visible error surface; actual live index/settings admin execution deferred |
-| OpenSearch | `e2e/fixtures/opensearch/search/seed.json`, `.github/workflows/e2e-smoke.yml`, `e2e/fixtures/seed-smoke.ts`, `e2e/smoke/opensearch.spec.ts`, `e2e/smoke/search-runtime-smoke.ts`, `src-tauri/table-view-core/src/db/search.rs`, `src-tauri/table-view-core/src/db/search_destructive.rs`, `src-tauri/table-view-core/src/db/search_dsl.rs`, `src-tauri/table-view-core/src/db/search_http.rs`, `src-tauri/table-view-core/src/db/search_live_destructive.rs`, `src-tauri/table-view-core/src/db/search_live_query.rs`, `src-tauri/table-view-core/src/db/search/tests.rs`, `src-tauri/table-view-core/src/db/search/tests/destructive.rs`, `src-tauri/table-view-core/src/db/search/tests/live_query.rs`, `src/lib/search/searchDslCompletion.ts`, `src/lib/search/searchDslCompletion.test.ts`, `src/hooks/useSearchAutocomplete.ts`, `src/hooks/useSearchAutocomplete.test.ts`, `src/components/workspace/SearchSidebar.test.tsx`, `src/components/search/SearchIndexDetailPanel.test.tsx`, `src/components/query/QueryTab.search-route.test.tsx`, `src/types/dataSource.ts` | embedded Search fixture contract plus wired Runtime Happy Path smoke, focused live HTTP connection/catalog/query tests, and mapping-aware TypeScript editor completion for URL/auth/TLS, product/version/distribution detection, Elasticsearch endpoint rejection, auth/network failures, indexes, aliases, data streams, mappings, settings/analyzers, composable/legacy templates, field paths, bounded `_search` dispatch/result rendering, shared DSL parser/safety validation for query/filter/aggs/sort/source shapes, sample documents, cancellation, HTTP error surfacing, safe `_search` delete-by-query preview plan estimates plus live `_delete_by_query` execution behind a Safe Mode confirmation, and product-scoped index/alias/data-stream/field/type/sort/source suggestions; the smoke covers connect/auth/TLS, catalog metadata, selected-index detail, bounded render, delete-plan preview + live delete-execution, and visible error surface, with no actual OpenSearch index/settings admin execution claim |
-| MSSQL | `e2e/fixtures/seed.mssql.sql`, `e2e/smoke/mssql.spec.ts`, `src-tauri/tests/backend_adapter_contract_profile.rs`, `src-tauri/tests/mssql_connection_routing.rs` | SQL Server product evidence for connection validation/routing plus bounded catalog/query/cancel/tabular runtime contracts and #907 Runtime Happy Path smoke for connect, seeded catalog browse, SELECT/DML, destructive Safe Mode confirmation, cancellation, and grid edit. The fixture and smoke path do not claim structured DDL, parser/completion execution, admin, import/export, or full workbench parity. |
-| Oracle | `docker-compose.yml`, `e2e/fixtures/seed.oracle.sql`, `e2e/smoke/oracle.spec.ts`, `src-tauri/tests/backend_adapter_contract_profile.rs` | focused #905/#906 product/backend evidence for service-name lifecycle, bounded catalog/query/cancel/tabular runtime, and key-projected row edit generator/Safe Mode/editor-assistance boundaries, plus #907 Runtime Happy Path smoke for service-name connect, seeded catalog/routine browse, SELECT/DML, destructive Safe Mode confirmation, cancellation, and grid edit. The fixture boundary is `host:port/serviceName` with default `XEPDB1`; SID, TNS, wallet, TLS, and advanced auth are rejected or unsupported. The smoke path is not product evidence for structured DDL, raw DDL/admin, full parser/completion promotion, PL/SQL body/package work, admin, import/export, or full workbench parity. |
-| Valkey | `e2e/fixtures/valkey/kv/seed.json`, `e2e/fixtures/valkey.redis-compatibility.json` | wired Runtime Happy Path seed for Valkey DB 2 connect/scan/preview/GET/HGETALL/XRANGE plus bounded SET/EXPIRE and destructive/unsupported command guards. Focused backend/component evidence covers the shared string plus hash/list/set/zset KvMutationPanel write controls (#1075). The compatibility matrix separates proven local-runtime rows from candidate/rejected command families; Valkey collection-write smoke coverage, broader command families, and full Redis compatibility remain future gates |
-| Wider candidates | none | no active fixture/live evidence; future fixture or smoke mentions are promotion inventory only |
+| PostgreSQL | `e2e/fixtures/postgresql/query/seed.sql` | GitHub Runtime Happy Path 주 RDBMS smoke seed |
+| MySQL | `e2e/fixtures/mysql/query/seed.sql` | connect/browse/query/edit/cancel + Structure table/index/FK DDL smoke seed |
+| MariaDB | `e2e/fixtures/mariadb/query/seed.sql` | MariaDB 엔진 connect/browse/query/edit/cancel + catalog/DDL smoke seed |
+| SQLite | `e2e/fixtures/sqlite/query/seed.sql` | 파일 생성·열기, DML, row edit, read-only·내부 DB 거부 smoke seed |
+| DuckDB | `e2e/fixtures/duckdb/query/seed.sql`, `e2e/fixtures/duckdb/file-analytics/sales.csv` | `.duckdb` smoke와 등록 CSV `FILE` analytics smoke 분리 seed |
+| MongoDB | `e2e/fixtures/mongodb/document/seed.json` | whitelisted document smoke seed |
+| Redis | `e2e/fixtures/redis/kv/seed.json` | DB 2 connect/scan/preview/`GET`/guarded write/TTL/delete smoke seed |
+| Valkey | `e2e/fixtures/valkey/kv/seed.json`, `e2e/fixtures/valkey.redis-compatibility.json` | DB 2 smoke seed 및 proven/candidate/rejected 호환성 매트릭스 |
+| Elasticsearch | `e2e/fixtures/elasticsearch/search/seed.json`, `e2e/smoke/elasticsearch.spec.ts` | 임베디드 계약 fixture + live HTTP/catalog/`_search`/delete-by-query smoke |
+| OpenSearch | `e2e/fixtures/opensearch/search/seed.json`, `e2e/smoke/opensearch.spec.ts` | 임베디드 계약 fixture + live HTTP/catalog/`_search`/delete-by-query smoke |
+| MSSQL | `e2e/fixtures/seed.mssql.sql`, `e2e/smoke/mssql.spec.ts` | #903/#907 bounded catalog/query/cancel/tabular/edit-row smoke |
+| Oracle | `e2e/fixtures/seed.oracle.sql`, `e2e/smoke/oracle.spec.ts` | #905/#906/#907 `host:port/XEPDB1` bounded runtime smoke |
+| Wider candidates | 없음 | active fixture/live 증거 없음 |

@@ -15,14 +15,14 @@
  * module state to 0/null.
  *
  * Module variable inventory (per state-management doc Part D `M-9`):
- *   #26 `tabCounter`         workspaceStore.ts:74         → `__resetCountersForTests`
- *   #27 `queryCounter`       workspaceStore.ts:75         → same as above
- *   #28 `historyCounter`     queryHistoryStore (retired) — N/A
- *   #29 `favoriteCounter`    favoritesStore.ts:111        → `__resetFavoriteCounterForTests`
- *   #30 `requestCounters`    documentStore.ts:73          → `__resetDocumentStoreForTests` (pre-existing)
- *   #31 `persistTimer`       workspaceStore/persistence:48 → `__resetPersistTimerForTests`
- *   #32 `_sessionId`         scopedLocalStorage.ts:16     → `__resetSessionIdForTests`
- *   #33 `lastApplied`        themeStore.ts:157            → `__resetLastAppliedForTests`
+ *   #26 `tabCounter`      `src/stores/workspaceStore/shared.ts#let tabCounter` → `__resetCountersForTests`
+ *   #27 `queryCounter`    `src/stores/workspaceStore/shared.ts#let queryCounter` → same as above
+ *   #28 `historyCounter`  queryHistoryStore (retired) — N/A
+ *   #29 `favoriteCounter` `src/stores/favoritesStore.ts#let favoriteCounter` → `__resetFavoriteCounterForTests`
+ *   #30 `requestCounters` `src/test-utils/documentStore.ts#export function __resetDocumentStoreForTests` (pre-existing)
+ *   #31 `persistTimer`    `src/stores/workspaceStore/persistence.ts#let persistTimer` → `__resetPersistTimerForTests`
+ *   #32 `_sessionId`      `src/lib/scopedLocalStorage.ts#let _sessionId` → `__resetSessionIdForTests`
+ *   #33 `lastApplied`     `src/stores/themeStore.ts#let lastApplied` → `__resetLastAppliedForTests`
  *
  * Each assertion (a) confirms the module state is mutated before the reset
  * call → (b) calls reset → (c) confirms it can mutate again and is back at

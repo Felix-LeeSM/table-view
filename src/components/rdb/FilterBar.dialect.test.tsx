@@ -113,8 +113,9 @@ describe("FilterBar operator list follows the connected dialect (#2430)", () => 
   // operator drops out of the list, the trigger went blank.
   // `<SelectValue />` draws the trigger and reads its text from a
   // mounted `SelectItem`, so one extra item outside the list has to be
-  // drawn for the label to survive (the same prescription as
-  // `ConnectionDialogBody.tsx:463-468`).
+  // drawn for the label to survive (the same prescription as the
+  // unsupported-dbType exception in
+  // `src/features/connection/components/ConnectionDialog/ConnectionDialogBody.tsx#<SelectItem value={form.dbType}>`).
 
   it("keeps the selected operator readable after the dialect drops it", () => {
     renderFilterBar("sqlite", ILIKE_FILTER);

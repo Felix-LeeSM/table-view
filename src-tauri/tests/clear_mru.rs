@@ -5,7 +5,7 @@
 //!   1. Every row in the `mru` table is DELETEd.
 //!   2. A `state-changed` payload `{domain:"mru", op:"bulk", entityId:null}` is
 //!      emitted (the frontend dispatcher's `routeNormalHandler` accepts only
-//!      `Bulk` for the mru domain — stateChanged.ts:301-308).
+//!      `Bulk` for the mru domain — `src/lib/events/stateChanged.ts#case "mru": {`).
 //!   3. originWindow echoes the caller label verbatim.
 //!   4. Clearing an empty table is a no-op plus one emit (idempotent /
 //!      cross-window converge).

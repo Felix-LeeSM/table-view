@@ -118,7 +118,7 @@ FIX_DIR="$(mktemp -d "${TMPDIR:-/tmp}/cargo-package-version.XXXXXX")"
 trap 'rm -rf "$FIX_DIR"' EXIT
 
 # ── 픽스처 ───────────────────────────────────────────────────────────────
-# ① 현재 형태. src-tauri/Cargo.toml:1-3 의 배치 그대로다.
+# ① 현재 형태. `src-tauri/Cargo.toml#[package]` 로 시작하는 배치 그대로다.
 cat >"$FIX_DIR/plain.toml" <<'TOML'
 [package]
 name = "table-view"

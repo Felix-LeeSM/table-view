@@ -21,28 +21,31 @@
 //! ## Why `verify-ca` is never handed to the sqlx drivers as `VerifyCa`
 //!
 //! Two facts, both read out of the versions this repo pins in
-//! `src-tauri/Cargo.lock` (sqlx 0.8.6, rustls 0.23.39):
+//! `src-tauri/Cargo.lock` (sqlx 0.8.6, rustls 0.23.45):
 //!
 //! 1. **The user CA is added to the public roots, not substituted for them.**
-//!    `sqlx-core-0.8.6/src/net/tls/tls_rustls.rs:141` seeds the store with
-//!    `certs_from_webpki()` (the bundled Mozilla roots) and `:153` then `add()`s
+//!    `sqlx-core-0.8.6/src/net/tls/tls_rustls.rs#let mut cert_store = certs_from_webpki();`
+//!    seeds the store with the bundled Mozilla roots and
+//!    `sqlx-core-0.8.6/src/net/tls/tls_rustls.rs#cert_store.add(cert)` then `add()`s
 //!    the user's PEM on top. Naming a CA therefore *widens* the trust set; sqlx
 //!    0.8.6 offers no way to narrow it (`PgConnectOptions`/`MySqlConnectOptions`
 //!    expose only `ssl_mode` / `ssl_root_cert` / `ssl_ca` / client cert+key — no
 //!    custom `rustls::ClientConfig`).
 //! 2. **`VerifyCa` asks rustls to stop checking the hostname.**
-//!    `sqlx-postgres-0.8.6/src/connection/tls.rs:52` computes
-//!    `accept_invalid_hostnames = !matches!(options.ssl_mode, PgSslMode::VerifyFull)`
-//!    and `sqlx-mysql-0.8.6/src/connection/tls.rs:64` the same against
-//!    `VerifyIdentity`, which swaps in `NoHostnameTlsVerifier`
-//!    (`tls_rustls.rs:157`, `:165`, `:171`).
+//!    `sqlx-postgres-0.8.6/src/connection/tls.rs#accept_invalid_hostnames = !matches!(options.ssl_mode, PgSslMode::VerifyFull)`
+//!    and
+//!    `sqlx-mysql-0.8.6/src/connection/tls.rs#accept_invalid_hostnames: !matches!(options.ssl_mode, MySqlSslMode::VerifyIdentity)`
+//!    both turn the flag on for `VerifyCa`, and the flag swaps in
+//!    `NoHostnameTlsVerifier`
+//!    (`sqlx-core-0.8.6/src/net/tls/tls_rustls.rs#if tls_config.accept_invalid_hostnames {`).
 //!
 //! Fact 2 is *currently* inert by accident: `NoHostnameTlsVerifier`
-//! (`tls_rustls.rs:309`) swallows only the unit
-//! `CertificateError::NotValidForName`, while rustls 0.23.39 raises
-//! `NotValidForNameContext { .. }` instead
-//! (`rustls-0.23.39/src/webpki/mod.rs:71-74`), so the error falls through and the
-//! handshake still fails on a name mismatch. A patch bump on either crate
+//! (`sqlx-core-0.8.6/src/net/tls/tls_rustls.rs#Err(TlsError::InvalidCertificate(CertificateError::NotValidForName)) =>`)
+//! swallows only the unit `CertificateError::NotValidForName`, while rustls
+//! 0.23.45 raises `NotValidForNameContext { .. }` instead
+//! (`rustls-0.23.45/src/webpki/mod.rs#=> CertificateError::NotValidForNameContext {`),
+//! so the error falls through and the handshake still fails on a name mismatch.
+//! A patch bump on either crate
 //! re-opens it silently. We do not build on an upstream accident: `verify-ca`
 //! resolves to the same decision as `verify-full` plus the user's CA as an
 //! *extra* anchor, so hostname verification is our choice, not sqlx's.
@@ -77,30 +80,33 @@ use crate::models::{ConnectionConfig, SslMode};
 /// (`src-tauri/Cargo.lock` lists `aws-lc-rs` and `ring` in the rustls dependency
 /// array), so `from_crate_features()` can infer neither and
 /// `rustls::ClientConfig::builder()` **panics** instead of returning an error
-/// (`rustls-0.23.39/src/crypto/mod.rs:248-286`).
+/// (`rustls-0.23.45/src/crypto/mod.rs#let provider = Self::from_crate_features()`).
 ///
 /// Three consumers in this process resolve the process default rather than
 /// naming a provider, so the install binds all three at once:
 ///
 /// * `oracle-rs` — `TlsConfig::build_client_config` calls
-///   `ClientConfig::builder()` (`oracle-rs-0.1.7/src/transport/tls.rs:142`) for
-///   both the #2154 TCPS path and the #1065 wallet mTLS path, which reaches it
-///   through `Config::with_wallet` (`oracle-rs-0.1.7/src/config.rs:252-255`).
+///   `ClientConfig::builder()`
+///   (`oracle-rs-0.1.7/src/transport/tls.rs#let builder = ClientConfig::builder().with_root_certificates(root_store);`)
+///   for both the #2154 TCPS path and the #1065 wallet mTLS path, which reaches
+///   it through `Config::with_wallet`
+///   (`oracle-rs-0.1.7/src/config.rs#.with_wallet(wallet_path, wallet_password.map(|s| s.to_string()));`).
 ///   That wallet path has been panicking since #1065 wherever a wallet was
 ///   actually readable; no unit test caught it because none supplies a loadable
 ///   wallet.
 /// * `redis` — `rustls::ClientConfig::builder()`
-///   (`redis-0.32.7/src/connection.rs:988`), a direct dependency through
-///   `tokio-rustls-comp` (`src-tauri/table-view-core/Cargo.toml:86`).
+///   (`redis-0.32.7/src/connection.rs#let config = rustls::ClientConfig::builder();`),
+///   a direct dependency through `tokio-rustls-comp`
+///   (`src-tauri/table-view-core/Cargo.toml#features = ["tokio-rustls-comp"]`).
 /// * `reqwest` — `CryptoProvider::get_default()` first, `ring` only as the
-///   fallback (`reqwest-0.12.28/src/async_impl/client.rs:763-771`), a direct
-///   dependency through `rustls-tls`
-///   (`src-tauri/table-view-core/Cargo.toml:87`); it carries the Search
-///   adapter's HTTPS (`db::search_http`).
+///   fallback (`reqwest-0.12.28/src/async_impl/client.rs#let provider = rustls::crypto::CryptoProvider::get_default()`),
+///   a direct dependency through `rustls-tls`
+///   (`src-tauri/table-view-core/Cargo.toml#features = ["json", "rustls-tls"]`); it
+///   carries the Search adapter's HTTPS (`db::search_http`).
 ///
 /// sqlx is the one rustls user here that does name its provider explicitly
-/// (`sqlx-core-0.8.6/src/net/tls/tls_rustls.rs:99`·`:104`·`:107`
-/// `builder_with_provider`), which is why pg/mysql never needed this.
+/// (`sqlx-core-0.8.6/src/net/tls/tls_rustls.rs#ClientConfig::builder_with_provider(provider.clone())`),
+/// which is why pg/mysql never needed this.
 ///
 /// **Call it from process startup, not from a dial.** Installing it lazily on
 /// the first Oracle connection would leave the redis and reqwest backends

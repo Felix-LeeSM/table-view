@@ -143,7 +143,7 @@ async fn test_mongo_adapter_connect_ping_list_disconnect_happy_path() {
         .version
         .expect("buildInfo probe must yield a parsed server version");
     // Deliberately not pinned to a major: CI runs `mongo:7`
-    // (`.github/workflows/ci.yml:497`) while the local testcontainers default
+    // (`.github/workflows/ci.yml#image: mongo:7`) while the local testcontainers default
     // is `mongo:5.0.6` (`testcontainers-modules` 0.15.0 `mongo::TAG`), so an
     // `== 7` would be green on one and red on the other.
     assert!(

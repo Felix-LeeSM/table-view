@@ -491,8 +491,10 @@ describe("sqlSafety.analyzeStatement — fallback and severity contracts", () =>
   // with no dialog in any mode. Per the 2026-07-02 user decision ("syntax that
   // can silently lose existing data is always confirm"), REPLACE classifies
   // as `danger`. The Rust `sql-parser-core` returns `unsupported-statement`
-  // for REPLACE (sql-parser-core/src/lib.rs:160), so the AST path cannot
-  // classify it — the regex branch is the source of truth here.
+  // for REPLACE
+  // (`src-tauri/sql-parser-core/src/lib.rs#parse_sql("REPLACE INTO users VALUES (1)")`),
+  // so the AST path cannot classify it — the regex branch is the source of
+  // truth here.
   // -------------------------------------------------------------------------
   describe("Issue #1115 — REPLACE INTO destructive upsert → danger", () => {
     it("[AC-1115-01] REPLACE INTO … VALUES → danger", () => {

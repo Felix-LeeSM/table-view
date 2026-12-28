@@ -114,7 +114,7 @@ describe("colour-only status channels across every theme (#2117)", () => {
   // registers zero `it.each` cases, and dropping `"bg-destructive"` from
   // `classes` stops measuring the succeeded-vs-failed pair this file exists for
   // — both silently green. Pinned by name rather than derived from the list,
-  // for the reason `src/components/ui/ExecuteButton.test.tsx:344-349` gives: a
+  // for the reason `src/components/ui/ExecuteButton.test.tsx#Pinned, not derived from` gives: a
   // bar computed from the thing it checks moves with the edit that breaks it.
   it("still measures the pair this file exists for", () => {
     expect(COLOR_ONLY_SITES).toHaveLength(1);

@@ -5,22 +5,17 @@ labels: ["raw"]
 ---
 
 <!--
-raw 는 관찰한 내용을 잃어버리지 않으려고 두는 보관함이다. 수용 기준도 파일 범위도
-여기에서는 요구하지 않는다. 그것까지 갖추면 raw 가 아니라 task 이기 때문이다.
-
-raw 를 task 로 승격하는 일은 interface 가 전담한다
-(memory/workflow/interface/memory.md). 구현자는 raw 를 보고 바로 착수하지 않는다.
+raw는 관찰 내용을 잃지 않으려고 두는 보관함이며, raw → task 승격은 interface가 전담합니다
+(memory/workflow/interface/memory.md). 구현자는 raw를 보고 바로 착수하지 않습니다.
 -->
 
 ## 증상 / 발견
 
-<!-- 관찰한 내용을 그대로 적는다. 해석과 처방은 승격하는 시점의 몫이다. -->
+<!-- 관찰한 내용을 그대로 적습니다. 해석과 처방은 승격 시점에 정리합니다. -->
 
 ## 출처
 
-<!-- scorecard 나 PR, run 의 링크를 적는다. GitHub 에서 그대로 열리는
-repo-relative path 와 URL 만 쓴다 (memory/workflow/delivery/memory.md
-「PR body」와 같은 제약이다). -->
+<!-- GitHub에서 열리는 repo-relative path와 URL만 적습니다(memory/workflow/pr-artifacts/memory.md). -->
 
 -
 

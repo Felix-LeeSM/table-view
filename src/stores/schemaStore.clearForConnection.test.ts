@@ -219,7 +219,7 @@ describe("schemaStore.clearForConnection (sprint-360 Phase 2 Q23)", () => {
     expect(state.tableConstraintsCache.conn2?.db1?.public?.users).toEqual([]);
     // views / functions / triggers sibling preservation — moved here by
     // issue #1631 (absorbs into this SOT the conn2 sibling assertions that
-    // were at schemaStore.test.ts:741,354).
+    // used to sit in `src/stores/schemaStore.test.ts`).
     expect(state.views.conn2?.db1?.public).toHaveLength(1);
     expect(state.functions.conn2?.db1?.public).toHaveLength(1);
     expect(state.triggers.conn2?.db1?.public?.items).toEqual([]);
@@ -227,7 +227,7 @@ describe("schemaStore.clearForConnection (sprint-360 Phase 2 Q23)", () => {
 
   // no-op edge — even when the target conn has no cache at all,
   // clearForConnection does not throw and leaves the sibling conn as is.
-  // Moved from schemaStore.test.ts:898 (SOT consolidation, issue #1631).
+  // Moved from `src/stores/schemaStore.test.ts` (SOT consolidation, issue #1631).
   it("is a no-op when the connection has no cached entries", () => {
     useSchemaStore.setState({
       schemas: { conn2: { db1: [{ name: "public" }] } },

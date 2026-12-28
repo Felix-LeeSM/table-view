@@ -138,9 +138,10 @@ describe("dehydrate — Sprint 353 (AC-353-01 queryState idle strip)", () => {
 
 describe("dehydrate — Sprint 353 (Q19 closedTabHistory cap 25)", () => {
   it("trims closedTabHistory to the most-recent 25 entries (LRU, newest-first) when memory carries 30", () => {
-    // closedTabHistory is newest-first per `workspaceStore.ts:251`
-    // (`[closingTab, ...ws.closedTabHistory]`). Index 0 → most recently
-    // closed, index N → oldest. 30-deep history → drop oldest 5
+    // closedTabHistory is newest-first per
+    // `src/stores/workspaceStore/slices/tabSlice.ts#[historyEntry, ...ws.closedTabHistory]`.
+    // Index 0 → most recently closed, index N → oldest. 30-deep history →
+    // drop oldest 5
     // (indices 25..29) so cap=25.
     const history = Array.from({ length: 30 }, (_, i) =>
       makeQueryTab({ id: `closed-${29 - i}`, title: `Closed ${29 - i}` }),
