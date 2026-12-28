@@ -1,0 +1,1 @@
+[A-Za-z0-9_./{}\{\}-]+\.(rs|ts|tsx|js|jsx|mjs|cjs|sql|sh|yml|yaml|toml|json|css|html|md)(:[0-9]+|#L[0-9]+)

@@ -291,6 +291,60 @@ jobs:
             exit 1
           fi
 
+      # The fourth step that reads the PR body (#2746), and the eighth contract
+      # riding this job for the reason the second through seventh do: a required
+      # context cannot be registered by the PR that adds it, so riding one that
+      # is already required is what makes a new check blocking on the day it
+      # merges (memory/runbook/pr-merge-gates/memory.md). It sits here because
+      # it reads a file out of the tree, so it has to be after `Checkout`, and
+      # the body reaches it through `env:` for the same reason — a PR body is
+      # attacker-controlled text.
+      #
+      # What it enforces is that a code location in the body is named by
+      # signature, not by line number. A path followed by a colon and a number,
+      # or by an `#L` fragment, reads as a fact until the file changes, and
+      # then it is a stale pointer nobody can grep for. The notation and its
+      # reasons are owned by memory/workflow/documentation/memory.md 「Evidence
+      # portability」; what counts as a violation is decided by
+      # `scripts/line-ref-pattern.txt` alone — one ERE line, read here with
+      # `grep -E -f` and by `scripts/check-signature-refs.ts` over documents
+      # and code comments, so the engines cannot drift. No code span is exempt
+      # here: a body that shows the banned form as an example is rejected the
+      # same as one that uses it, so examples go in the test file, not the
+      # body.
+      #
+      # `grep` exit codes are read apart: 0 is a match and red, 1 is no match
+      # and green, anything else is grep itself failing and must not pass as
+      # "no match". `test -s` comes first for the same reason — an empty
+      # pattern file makes `grep -f` match nothing, which would be a green
+      # nobody earned. Clearing a red needs a new commit, not a body edit —
+      # see the `on:` comment at the top of this file.
+      - name: PR body carries no line-number reference
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if [ -z "$BODY" ]; then
+            echo "no PR body on this event — nothing to check"
+            exit 0
+          fi
+          test -s scripts/line-ref-pattern.txt || {
+            echo "::error::scripts/line-ref-pattern.txt is missing or empty — the check cannot run, and is not downgraded to a pass"
+            exit 1
+          }
+          rc=0
+          printf '%s\n' "$BODY" | grep -n -E -f scripts/line-ref-pattern.txt || rc=$?
+          case "$rc" in
+            0)
+              echo "::error::PR body carries a line-number reference (matching lines above, numbered from the top of the body). Name the place by path#signature instead. SOT: memory/workflow/documentation/memory.md 「Evidence portability」. This check re-runs on the next commit, not on a body edit."
+              exit 1
+              ;;
+            1) echo "PR body clean — no line-number reference." ;;
+            *)
+              echo "::error::grep exited ${rc} — the check did not run. Not downgraded to a pass."
+              exit 1
+              ;;
+          esac
+
   dependency-security:
     name: Dependency Security
     runs-on: ubuntu-24.04
@@ -572,7 +626,24 @@ jobs:
 
   rust:
     name: Rust Unit And Storage Tests
-    runs-on: macos-latest
+    # `macos-26-intel`, not `macos-latest` (#2757). Three reasons, in the order
+    # a reader needs them:
+    #   1. `macos-latest` is an arm64 image, and that pool stopped handing out
+    #      runners: on 2026-12-28 four runs of this job were cancelled from the
+    #      queue after 15 minutes with zero steps and a 404 log, the cause
+    #      visible only in the check-run annotation ("not acquired by Runner of
+    #      type hosted"). A re-run hit the same wall, so a re-run is not the
+    #      fix. One measured run (issue #2757): `macos-26-intel` was acquired in
+    #      5 seconds, `macos-latest` was still queued at 8 minutes.
+    #   2. macOS stays: `src-tauri/tests/keyring_migration.rs` and
+    #      `src-tauri/tests/keyring_new_user.rs` write to the real OS keychain
+    #      with no mocked store, so an Ubuntu runner would likely break them.
+    #   3. The architecture changes from arm64 to x86_64. `Swatinem/rust-cache`
+    #      keys on OS and arch, so the first run on this label restores nothing
+    #      and compiles cold; the 35-minute cap below is what that run has to
+    #      fit, and whether it does is read off the CI run of the PR that
+    #      carries this change (#2757's acceptance criterion).
+    runs-on: macos-26-intel
     # 20 -> 35 (#1769), kept at 35 (#2161). The cap exists because the
     # rust-cache `workspaces:` list below is hashed into the actions/cache
     # *version*, and an entry only restores into a run whose version matches —

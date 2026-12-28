@@ -39,7 +39,7 @@ test "$(git rev-parse --show-toplevel)" != "$AUTHOR" \
 - 관점: <맡은 관점>
 - 확인 범위: <읽은 경로 / 돌린 명령. 없으면 "없음">
 - 발견
-  - <발견 한 줄> — 근거: <repo-relative path:line>
+  - <발견 한 줄> — 근거: <repo-relative 경로#시그니처>
 - coordinator 가 돌릴 검증: <`pnpm install` · cargo 빌드가 필요한 명령 + 닫을 물음. 없으면 "없음">
 - 판단 못 한 것: <근거가 없어 못 닫은 것. 없으면 "없음">
 ```

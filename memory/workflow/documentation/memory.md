@@ -5,7 +5,7 @@ description: 문서화 필요 트리거, 기존 SOT 라우팅, 증거 이식성,
 tags: [layer:L1, task:documentation]
 updated: 2026-11-19
 task: documentation, docs, pr, review, delivery
-keywords: 문서화, documentation impact, Reviewer 판정, SOT 라우팅, evidence portability, repo-relative, 결정만 적는다, 개수 서술, 가변 상태, 조회 명령, 앵커, merge-base, 원문자 금지, ADR 동결
+keywords: 문서화, documentation impact, Reviewer 판정, SOT 라우팅, evidence portability, repo-relative, 결정만 적는다, 개수 서술, 가변 상태, 조회 명령, 앵커, merge-base, 원문자 금지, ADR 동결, 시그니처 참조, 줄 번호 참조 금지, line-ref-pattern, docs:refs
 ---
 
 # Documentation Impact Gate
@@ -36,12 +36,17 @@ keywords: 문서화, documentation impact, Reviewer 판정, SOT 라우팅, evide
 
 ## Evidence portability
 
-PR body, 리뷰 코멘트, handoff에는 GitHub에서 열리는 repo-relative `path:line`과 GitHub URL만 씁니다. `/Users/...`, `/tmp/...`, `file://...`, `worktrees/...`, `clones/...` 경로는 금지합니다.
+PR body, 리뷰 코멘트, scorecard, handoff, `.md` 문서와 코드 주석에는 GitHub에서 열리는 repo-relative `경로#시그니처`와 GitHub URL만 씁니다. `/Users/...`, `/tmp/...`, `file://...`, `worktrees/...`, `clones/...` 경로는 금지합니다.
+
+- **표기**: `<경로>#<시그니처>`다. 시그니처는 대상 파일에 바이트 그대로 있는 문자열이고, 공백이 들면 코드 스팬으로 감쌉니다(`scripts/check-signature-refs.ts#export function collectSources`). 대상이 `.md`면 시그니처 대신 heading anchor를 씁니다(`memory/workflow/documentation/memory.md#evidence-portability`). 코드 스팬 없는 bare 참조는 시그니처가 공백 없이 한 토큰일 때만 쓰고, 뒤에 공백과 낱말이 오면 걸립니다.
+- **여는 법**: `grep -nF '<시그니처>' <경로>`로 연다. 경로 뒤에 콜론이나 `#L`로 줄 번호를 붙이는 참조는 쓰지 않습니다 — 파일이 바뀌면 조용히 거짓이 되고 `grep`으로 열리지 않습니다. 동결 커밋을 가리키는 permalink의 줄 번호도 같은 이유로 쓰지 않습니다.
+- **집행**: 판정 패턴은 `scripts/line-ref-pattern.txt`의 ERE 한 줄입니다. `scripts/check-signature-refs.ts`가 코드 주석과 문서의 인라인 코드·링크 대상을 보고(`pnpm docs:refs`), `PR Body Contract`와 `review-gate`가 같은 패턴을 PR body와 scorecard에 `grep -E -f`로 돌립니다. 문서 쪽은 펜스 코드 블록과 산문을 보지 않습니다.
+- **harness 기본 지시**: harness가 코드 위치를 파일 경로 뒤에 콜론과 줄 번호를 붙여 적도록 기본 지시를 내려도 이 저장소에서는 따르지 않습니다. 위 표기가 우선합니다.
 
 ## 결정만 적는다
 
 - **남길 것**: 판정과 사유, 안 고치기로 한 항목과 사유, 판단이 뒤집히는 조건, 못 잰 축과 사유, 게이트·수용 기준 통과 여부, 결론 수치와 그 수치를 만든 명령 한 줄.
-- **뺄 것**: 재현 서사, 판정이 안 바뀐 확인 나열, 코드 동작을 옮겨 적은 산문(대신 `path:line` 지목), 같은 사실의 중복 사본.
+- **뺄 것**: 재현 서사, 판정이 안 바뀐 확인 나열, 코드 동작을 옮겨 적은 산문(대신 `경로#시그니처` 지목), 같은 사실의 중복 사본.
 - 검사가 없는 조건 산문이 세 라운드 연속 blocking을 만들면 그 서술을 제거합니다.
 - 닫힌 목록을 새로 적을 때 기존 필수 절까지 닫아 버리지 않도록 대체가 아니라 병존으로 명시합니다.
 - 번호 매기기에 원문자(①②③)를 쓰지 않고 ASCII `1.` 형식을 씁니다.
