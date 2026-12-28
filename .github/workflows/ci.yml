@@ -626,7 +626,24 @@ jobs:
 
   rust:
     name: Rust Unit And Storage Tests
-    runs-on: macos-latest
+    # `macos-26-intel`, not `macos-latest` (#2757). Three reasons, in the order
+    # a reader needs them:
+    #   1. `macos-latest` is an arm64 image, and that pool stopped handing out
+    #      runners: on 2026-12-28 four runs of this job were cancelled from the
+    #      queue after 15 minutes with zero steps and a 404 log, the cause
+    #      visible only in the check-run annotation ("not acquired by Runner of
+    #      type hosted"). A re-run hit the same wall, so a re-run is not the
+    #      fix. One measured run (issue #2757): `macos-26-intel` was acquired in
+    #      5 seconds, `macos-latest` was still queued at 8 minutes.
+    #   2. macOS stays: `src-tauri/tests/keyring_migration.rs` and
+    #      `src-tauri/tests/keyring_new_user.rs` write to the real OS keychain
+    #      with no mocked store, so an Ubuntu runner would likely break them.
+    #   3. The architecture changes from arm64 to x86_64. `Swatinem/rust-cache`
+    #      keys on OS and arch, so the first run on this label restores nothing
+    #      and compiles cold; the 35-minute cap below is what that run has to
+    #      fit, and whether it does is read off the CI run of the PR that
+    #      carries this change (#2757's acceptance criterion).
+    runs-on: macos-26-intel
     # 20 -> 35 (#1769), kept at 35 (#2161). The cap exists because the
     # rust-cache `workspaces:` list below is hashed into the actions/cache
     # *version*, and an entry only restores into a run whose version matches —
