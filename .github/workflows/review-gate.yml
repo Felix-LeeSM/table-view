@@ -279,6 +279,63 @@ jobs:
           fi
           echo "::notice::scorecard ${checked} 장 검사 — 분량 cap 초과 0 장"
 
+      # scorecard 의 줄 번호 참조 (#2746). 리뷰 산출물도 입력이다 — 다음 라운드
+      # 구현자가 scorecard 의 「근거」 열을 그대로 따라 열기 때문에, 거기에 줄 번호
+      # 참조가 남으면 규칙 문서만 바꾼 채 검사 없는 자리가 된다. 판정 패턴은
+      # scripts/line-ref-pattern.txt 한 줄이고 ci.yml 의 PR body 단계와 같은 파일을
+      # 읽는다 — 여기 옮겨 적으면 패턴이 두 벌이 된다. 표기 계약은
+      # memory/workflow/documentation/memory.md 「Evidence portability」.
+      #
+      # **자리는 위 cap 스텝과 같다** — `Stop at review round 3` 뒤, `Require
+      # review:approved` 앞, `always()` 로. 이유도 같다 (위 주석). `test -s` 가드도
+      # 같은 절을 따른다: 빈 패턴 파일은 `grep -f` 에서 아무것도 못 박는다.
+      # grep rc 는 셋으로 가른다 — 0 매칭(red) · 1 매칭 없음(green) · 나머지는 grep
+      # 실패라 검사 불성립. 코멘트는 API 로 다시 읽으므로 red 는 scorecard 를
+      # 고치고 이 job 을 re-run 하면 풀린다.
+      - name: Scorecard carries no line-number reference
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -o pipefail
+          test -s scripts/line-ref-pattern.txt || {
+            echo "::error::scripts/line-ref-pattern.txt 이 없거나 비었다 — 검사 불성립이다 (위 Checkout 이 실패했거나 skip 됐다). 통과로 강등하지 않는다"
+            exit 1
+          }
+          if ! ids="$(gh api --paginate "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" \
+            --jq '.[] | select(.body | startswith("## Scorecard")) | .id')"; then
+            echo "::error::scorecard 코멘트 목록을 못 읽었다 — 검사 불성립. 줄 번호 참조 검사를 통과로 강등하지 않는다"
+            exit 1
+          fi
+          checked=0
+          bad=0
+          for id in $ids; do
+            if ! body="$(gh api "repos/${GITHUB_REPOSITORY}/issues/comments/${id}" --jq .body)"; then
+              echo "::error::scorecard ${id} 를 못 읽었다 — 검사 불성립"
+              exit 1
+            fi
+            checked=$((checked + 1))
+            rc=0
+            printf '%s\n' "$body" | grep -n -E -f scripts/line-ref-pattern.txt || rc=$?
+            case "$rc" in
+              0)
+                bad=$((bad + 1))
+                echo "::error::scorecard ${id} 가 줄 번호 참조를 싣는다 (위 번호 줄). 경로#시그니처 로 고쳐라"
+                ;;
+              1) ;;
+              *)
+                echo "::error::grep 이 rc=${rc} 로 끝났다 — scorecard ${id} 검사 불성립"
+                exit 1
+                ;;
+            esac
+          done
+          if [ "$bad" -gt 0 ]; then
+            echo "::error::줄 번호 참조를 싣은 scorecard ${bad} 장. 그 코멘트를 고친 뒤 이 job 을 re-run 해라 — 이 스텝은 코멘트를 API 로 다시 읽으므로 새 commit 없이 풀린다"
+            exit 1
+          fi
+          echo "::notice::scorecard ${checked} 장 검사 — 줄 번호 참조 0 장"
+
       # scorecard 가 non-SUCCESS required context 의 이름을 싣는지 대조한다 (#2443).
       # PR #2415 의 리뷰 라운드 셋이 red 인 `Runtime Happy Path` 를 「전부 pass」로
       # 적었다 — required 를 이름으로 열거하는 슬롯이 형식 틀에 없어서다. 판정 정의는
