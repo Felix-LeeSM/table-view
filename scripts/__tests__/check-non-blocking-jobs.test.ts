@@ -39,7 +39,7 @@ function denyRead(path: string, restoreMode: number): void {
 }
 
 // root 는 권한 비트를 무시하고 다 읽는다 — 권한 케이스가 컨테이너 안에서 조용히
-// 거짓 green 이 되지 않게 건너뛴다 (check-memory-doc-size.test.ts 와 같은 이유).
+// 거짓 green 이 되지 않게 건너뛴다.
 const asRoot = process.getuid?.() === 0;
 
 /** `<tmp>/.github/workflows/` 에 워크플로 파일을 뿌린 트리를 만든다. */

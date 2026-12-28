@@ -4,7 +4,8 @@ type: threat-model-handoff
 description: Oracle wallet/TLS·SID/TNS 접속 옵션(#1065)의 크레이트 실증·위협 분석과 2026-07-17 확정 결정 기록
 issue: "#1065"
 updated: 2026-07-17
-status: decisions locked 2026-07-17
+status: stable
+decisions_locked: 2026-07-17
 tags: [layer:human, topic:threat-model]
 ---
 

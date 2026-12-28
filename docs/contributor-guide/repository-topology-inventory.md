@@ -33,7 +33,7 @@ tags: [layer:human, topic:architecture]
 | `fixtures/`, `tests/fixtures/`, `e2e/fixtures/` | static fixtures | tracked | frontend/smoke test inputs | 픽스처 스크립트·PR 로만 갱신 |
 | `e2e/` | smoke specs & report mount | specs tracked, `e2e/wdio-report/` contents ignored (`.gitkeep` tracked) | `e2e-smoke.yml` + `e2e/scope-map.mjs` | 리포트 내용만 삭제(`.gitkeep` 유지) |
 | `docs/` | human docs & archives | tracked | `pnpm docs:links` (포매터 없음) | 폐기 시 `docs/archives/` 로 이동 |
-| `memory/` | agent rule memory | tracked | `scripts/check-memory-doc-size.sh` (270줄/14,000자) | memory 워크플로로 분할·갱신 |
+| `memory/` | agent rule memory | tracked | `pnpm docs:okf` (270줄/14,000자) | memory 워크플로로 분할·갱신 |
 | `node_modules/`, `target/`, `src-tauri/target/`, `cargo-target/` | dependency & Rust cache | gitignored | CI 캐시만 별도 복원 | 복구·디스크 압박 시에만 정리 |
 | `dist/`, `.vite/`, `coverage/`, `test-results/`, `wdio-report/`, `tmp/` | local build/test/scratch | gitignored | CI 입력 아님 | 필요 로그 확보 후 삭제 가능 |
 | `worktrees/`, `.claude/worktrees/` | legacy local linked worktrees | gitignored | Vite/Vitest/ESLint/Biome 제외 | worktree 정리 런북으로만 정리(dirty 보존) |

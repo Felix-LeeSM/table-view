@@ -33,7 +33,7 @@ tags: [layer:L0]
 
 ## 강제 룰
 
-- **문서 크기 상한**: `memory/` 아래 각 `memory.md`는 270줄 이하이면서 14,000자(`wc -m`) 이하로 유지합니다(`bash scripts/check-memory-doc-size.sh`). 디렉터리 탐색용 `index.md`, 변경 이력용 `log.md`, cross-link 예외(`memory/index/by-task.md`, `memory/index/by-surface.md`)는 OKF 구조에 따라 허용합니다.
+- **문서 크기 상한**: `memory/`, `.agents/`, `docs/`의 개념 문서(`index.md`·`log.md`가 아닌 `.md`)는 270줄 이하이면서 14,000자(code point) 이하로 유지합니다(`pnpm docs:okf`). 디렉터리 탐색용 `index.md`, 변경 이력용 `log.md`, cross-link 예외(`memory/index/by-task.md`, `memory/index/by-surface.md`)는 OKF 구조에 따라 허용합니다.
 - **계약과 절차 분리**: `memory/workflow/`와 `memory/runbook/`에는 행동 계약과 함정만 두고, 긴 절차는 `.agents/skills/`에 둡니다([`memory/runbook/memory.md`](/memory/runbook/memory.md)).
 - **ADR 본문 동결**: `docs/decisions/`의 ADR 본문은 수정하지 않으며, 결정을 뒤집을 때에는 새 ADR을 쓰고 원본을 `Superseded`로 넘깁니다([`docs/decisions/memory.md`](/docs/decisions/memory.md)).
 - **git·hook 우회 금지**: `--no-verify`, `--no-gpg-sign`, force-push, `git pull`, remote/upstream 대상 `git reset --hard`를 쓰지 않습니다([`memory/workflow/git-policy/memory.md`](/memory/workflow/git-policy/memory.md)).

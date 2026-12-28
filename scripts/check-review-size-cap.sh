@@ -47,10 +47,9 @@
 #   인자 계약과 호출자 둘과 그 테스트가 같이 는다. 하한 순서는 근거가 아니다:
 #   재작성 하한은 PR body 4,467 < scorecard 4,689 로 오히려 반대 방향이다.
 #
-#   **scripts/check-memory-doc-size.sh 와는 무관하다.** 그쪽은
-#   `memory/**/memory.md` 의 cap 이고 소유자는 AGENTS.md 「강제 룰」이다. 두
-#   게이트는 서로를 안 부르고 룰도 따로다 — 어느 쪽을 바꿔도 다른 쪽은 안 따라
-#   움직인다.
+#   **scripts/check-docs-okf.ts 와는 무관하다.** 그쪽은 `memory/`·`.agents/`·
+#   `docs/` 개념 문서의 cap 이고 소유자는 AGENTS.md 「강제 룰」이다. 두 게이트는
+#   서로를 안 부르고 룰도 따로다 — 어느 쪽을 바꿔도 다른 쪽은 안 따라 움직인다.
 #
 #   **cap 을 지키는 것이 계약을 지키는 것은 아니다** — cap 은 잘라내기로도
 #   만족되고 잘리는 것은 대개 결론이 아니라 근거다. 무엇만 남기는지는 위
@@ -115,9 +114,7 @@ fi
 # byte 수가 나온다. 이 저장소의 리뷰 산출물은 한국어 산문이라 UTF-8 에서 문자당
 # 3 byte 이고, byte 로 재면 상한이 실질 4,000 자로 좁아져 평범한 scorecard 가
 # 거짓 red 를 맞는다. 그래서 UTF-8 로케일을 고르되, 골랐다고 믿지 않고 3 글자를
-# 실제로 재서 확인한다. 같은 기법을 scripts/check-memory-doc-size.sh 가 쓴다 —
-# 두 게이트가 서로를 안 부르므로(위 「상한」절) 공유 파일로 묶지 않았다: 묶으면
-# 한쪽의 실패가 다른 쪽 required 게이트로 번진다.
+# 실제로 재서 확인한다.
 pick_utf8_locale() {
 	local cand
 	for cand in "${LC_ALL:-}" "${LANG:-}" C.UTF-8 en_US.UTF-8; do

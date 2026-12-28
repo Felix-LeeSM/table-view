@@ -4,7 +4,8 @@ type: threat-model-handoff
 description: 연결 폼 TLS 노출 parity(#1063)의 자산·위협·옵션 분석과 2026-07-17 확정 결정 기록
 issue: "#1063"
 updated: 2026-07-17
-status: decisions locked 2026-07-17
+status: stable
+decisions_locked: 2026-07-17
 tags: [layer:human, topic:threat-model]
 ---
 
