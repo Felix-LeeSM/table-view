@@ -125,7 +125,7 @@ fi
 
 # find 의 종료 상태를 여기서 받는다. `< <(find ...)` 로 넘기면 process substitution
 # 이라 bash 가 상태를 안 보고 pipefail 도 안 걸려서, 못 읽는 하위 디렉토리가 있어도
-# 게이트는 green 이 된다 (같은 함정이 scripts/check-memory-doc-size.sh 에도 있다).
+# 게이트는 green 이 된다.
 # `| sort` 는 루트 순서를 고정한다 — pipefail 이 켜져 있어 find 의 실패는 그대로 온다.
 # `target` 을 prune 하는 이유는 둘이다: 빌드 산출물 트리를 훑는 비용, 그리고 그 안에
 # 딸려 온 남의 manifest 를 스캔 루트로 세지 않기 위해서다.

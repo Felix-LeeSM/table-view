@@ -4,7 +4,8 @@ type: threat-model-handoff
 description: SSH 터널(#1064)의 자산·위협 분석과 ADR 0052 이후 잔여 축 2026-07-17 확정 결정 기록
 issue: "#1064"
 updated: 2026-07-17
-status: decisions locked 2026-07-17
+status: stable
+decisions_locked: 2026-07-17
 tags: [layer:human, topic:threat-model]
 ---
 

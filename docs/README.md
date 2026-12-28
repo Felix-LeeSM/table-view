@@ -23,7 +23,7 @@ updated: 2026-11-19
 
 ## 문서 크기 규율
 
-활성 문서(`memory/`, `.agents/`, `docs/` 비-아카이브·비-ADR)는 파일당 270줄 이하, 14,000자(`wc -m`, UTF-8 code point 기준) 이하를 목표로 유지합니다. 로케일이 UTF-8이 아니면 `wc -m`이 바이트를 세므로 `LC_ALL=en_US.UTF-8`을 명시합니다.
+활성 문서(`memory/`, `.agents/`, `docs/` 비-아카이브·비-ADR) 중 `index.md`·`log.md`가 아닌 파일은 270줄 이하, 14,000자(code point) 이하를 유지합니다. `pnpm docs:okf`가 frontmatter·index·log 형식과 함께 검사합니다.
 
 ## 검색 팁
 

@@ -5,7 +5,7 @@ description: required status check 7종과 review-gate의 기계 참조 목록, 
 tags: [layer:L3, topic:merge-gates]
 updated: 2026-11-19
 task: merge, pr, review-gate, ci, blocked, ruleset, e2e, synchronize-rerun, cancelled-rollup, round-gate
-keywords: BLOCKED, base branch policy prohibits, mergeStateStatus, UNSTABLE, CLEAN, DIRTY, review-gate, reflect:done, required check, check-runs, check suite, merge ref, rerun, cancelled, cancel-in-progress, expected, Dismiss stale approval, Release reflect:done on a new round, Count review rounds by head OID, head-oid, head OID, rounds=, round-def, statusCheckRollup, auto-merge, 체크 0개, PR Body Contract, CLAUDE.md import intact, memory/ doc size cap, check-memory-doc-size, lines >, chars >, test binaries called or allowlisted, check-ci-test-calls, ci-uncalled-tests.txt, 안 부르는데, 검사 불성립, 집계:, 다 훑지 못했다, agent contract command blocks do not swallow failures, 계약 문서의 명령 블록이 실패를 흘린다, 파이프가 의 rc 를 가린다, ABORT 를 적고 0 아닌 rc 로 안 끝난다, check-prompt-fail-silently, Frontend Checks, apt steps carry a step timeout, check-apt-timeout, apt 를 부르는데 timeout-minutes 가 없다, timeout 없는 apt 스텝, apt hang, 매달린 apt, check-scorecard-required-contexts, scorecard 가 이름을 안 적었다, 이름이 scorecard 에 없다, required context 이름 대조
+keywords: BLOCKED, base branch policy prohibits, mergeStateStatus, UNSTABLE, CLEAN, DIRTY, review-gate, reflect:done, required check, check-runs, check suite, merge ref, rerun, cancelled, cancel-in-progress, expected, Dismiss stale approval, Release reflect:done on a new round, Count review rounds by head OID, head-oid, head OID, rounds=, round-def, statusCheckRollup, auto-merge, 체크 0개, PR Body Contract, CLAUDE.md import intact, test binaries called or allowlisted, check-ci-test-calls, ci-uncalled-tests.txt, 안 부르는데, 검사 불성립, 집계:, 다 훑지 못했다, agent contract command blocks do not swallow failures, 계약 문서의 명령 블록이 실패를 흘린다, 파이프가 의 rc 를 가린다, ABORT 를 적고 0 아닌 rc 로 안 끝난다, check-prompt-fail-silently, Frontend Checks, apt steps carry a step timeout, check-apt-timeout, apt 를 부르는데 timeout-minutes 가 없다, timeout 없는 apt 스텝, apt hang, 매달린 apt, check-docs-okf, docs:okf, missing frontmatter, is not a non-empty string, is not one of, index item is not, is not listed in this index.md, index.md carries frontmatter, log heading is not, log dates are not newest-first, only in case, bundle root has no index.md, check-scorecard-required-contexts, scorecard 가 이름을 안 적었다, 이름이 scorecard 에 없다, required context 이름 대조
 ---
 
 # PR merge 게이트 — required context 계약
@@ -40,12 +40,11 @@ keywords: BLOCKED, base branch policy prohibits, mergeStateStatus, UNSTABLE, CLE
 - **`PR Body Contract`**(`.github/workflows/ci.yml`의 `pr-body` 잡):
   - PR body의 금지 로컬 경로 패턴 검사 및 전칭 서술 ±6줄 명령 검사(`scripts/check-pr-body-universals.sh`). `ci.yml`은 `edited`를 듣지 않으므로 해소는 새 commit뿐입니다.
   - `CLAUDE.md import intact`: `CLAUDE.md`의 `@AGENTS.md` 줄과 `AGENTS.md` 존재 확인.
-  - `memory/ doc size cap`: `scripts/check-memory-doc-size.sh`로 `memory/**/memory.md`의 270줄 / 14,000자(`wc -m`) 검사.
   - `src-tauri test binaries called or allowlisted`: `scripts/check-ci-test-calls.sh`로 미호출 통합 테스트를 `ci-uncalled-tests.txt`와 대조(rc 1 위반, rc 2 `FAIL 검사 불성립:`).
   - `no review-round narrative in source comments`: `scripts/check-round-narrative.sh`.
   - `(non-blocking) job names carry continue-on-error`: 해당 접미사 잡의 `continue-on-error: true` 확인.
   - `agent contract command blocks do not swallow failures`: `scripts/check-prompt-fail-silently.sh`로 `.agents/`와 `memory/` bash 펜스의 실패 삼킴 검사.
-- **`Frontend Checks`**: 프론트엔드 검사 뒤 `apt steps carry a step timeout`(`scripts/check-apt-timeout.mjs`)으로 `.github/workflows/`의 `apt` 스텝에 `timeout-minutes` 누락 여부를 검사합니다.
+- **`Frontend Checks`**: 프론트엔드 검사 뒤 `apt steps carry a step timeout`(`scripts/check-apt-timeout.mjs`)으로 `.github/workflows/`의 `apt` 스텝에 `timeout-minutes` 누락 여부를 검사합니다. `Frontend Tests (shard N/3)`이 `scripts/__tests__/check-docs-okf.test.ts`를 돌려 `scripts/check-docs-okf.ts`로 `memory/`·`.agents/`·`docs/`의 OKF 적합성(frontmatter·index·log 형식, 개념 문서 270줄 / 14,000자)을 검사합니다(`pnpm docs:okf`).
 
 ## 계약
 
