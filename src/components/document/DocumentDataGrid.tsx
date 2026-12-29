@@ -257,7 +257,7 @@ export default function DocumentDataGrid({
   const showQuickLookMounted = detailsTabOpen && hasDetailsRow;
 
   // #1734 (5) — F6 walks focus grid ↔ panel. Handing focus back when the panel
-  // disappears is not wired into these two handlers: `useQuickLookFocus` hangs
+  // disappears is not wired into `closeQuickLook`: `useQuickLookFocus` hangs
   // it off `panelRef` being detached, which is the one thing every way of
   // removing the panel has in common — including a commit that empties the
   // selection this grid's mount gate reads.
