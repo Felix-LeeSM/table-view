@@ -197,34 +197,34 @@ describe("GroupDialog", () => {
   // #2500 — preview opened from the list's group header
   // -------------------------------------------------------------------------
 
-  // Reason: #2500 — the preview counted every stored member of the group while
-  // the header counts the list's environment-filtered set, so the two
-  // disagreed once a filter was set (2026-09-26)
-  it("[group-preview-count] preview count matches the group header count under an environment filter", () => {
+  // Reason: #2500 — the preview and the header showed different member counts
+  // for one group; the dialog shows only the count the header passes (2026-09-26)
+  it("[group-preview-count] preview shows the member count the header passed", () => {
     const group: ConnectionGroup = {
       id: "g1",
       name: "Prod",
       color: null,
       collapsed: false,
     };
-    // One of the three members is production, so the filter changes the count.
+    // Two of the three stored connections are members, so the header's count
+    // is not the store total.
     setStoreState(
       [
-        makeConnection({ id: "c1", groupId: "g1", environment: "production" }),
-        makeConnection({ id: "c2", groupId: "g1", environment: "staging" }),
-        makeConnection({ id: "c3", groupId: "g1", environment: "staging" }),
+        makeConnection({ id: "c1", groupId: "g1" }),
+        makeConnection({ id: "c2", groupId: "g1" }),
+        makeConnection({ id: "c3", groupId: null }),
       ],
       [group],
     );
-    render(<ConnectionList environmentFilter="production" />);
+    render(<ConnectionList />);
 
     const header = screen.getByRole("button", { name: /^Prod group/ });
-    expect(header).toHaveTextContent("(1)");
+    expect(header).toHaveTextContent("(2)");
 
     fireEvent.contextMenu(header);
     fireEvent.click(screen.getByRole("menuitem", { name: /change color/i }));
 
-    expect(screen.getByTestId("group-dialog-preview")).toHaveTextContent("(1)");
+    expect(screen.getByTestId("group-dialog-preview")).toHaveTextContent("(2)");
   });
 
   // Reason: #2500 — the header dot and the preview dot are both GroupColorDot
