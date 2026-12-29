@@ -17,7 +17,9 @@ mod common;
 use table_view_lib::db::mssql::MssqlAdapter;
 use table_view_lib::db::{DuckdbAdapter, RdbAdapter};
 use table_view_lib::error::AppError;
-use table_view_lib::models::{ColumnDefinition, CreateTableRequest, DropTableRequest};
+use table_view_lib::models::{
+    AlterTableRequest, ColumnChange, ColumnDefinition, CreateTableRequest, DropTableRequest,
+};
 
 // SQL Server's namespace is the schema; the testcontainer connects to `master`
 // and everything lives under the default `dbo` schema.
@@ -541,5 +543,145 @@ async fn test_mssql_users_listing_drops_no_principal_type_1077() {
         listed, expected,
         "every non-##MS_* principal must reach the panel — a type filter drops \
          accounts with no row and no error"
+    );
+}
+
+/// `column` of `table` as [type name, DEFAULT constraint name, DEFAULT
+/// definition]; the last two are `None` when the column carries no DEFAULT.
+async fn column_default_catalog(
+    adapter: &MssqlAdapter,
+    table: &str,
+    column: &str,
+) -> Vec<Option<String>> {
+    use table_view_lib::db::row_cap::DEFAULT_ROW_CAP;
+
+    let result = adapter
+        .execute_query(
+            &format!(
+                "SELECT t.name, dc.name, dc.definition FROM sys.columns AS c \
+                 JOIN sys.types AS t ON t.user_type_id = c.user_type_id \
+                 LEFT JOIN sys.default_constraints AS dc \
+                   ON dc.object_id = c.default_object_id \
+                 WHERE c.object_id = OBJECT_ID(N'{MSSQL_SCHEMA}.{table}') \
+                   AND c.name = N'{column}'"
+            ),
+            None,
+            DEFAULT_ROW_CAP,
+        )
+        .await
+        .expect("catalog readback");
+    assert_eq!(result.rows.len(), 1, "one catalog row for {column}");
+    result.rows[0]
+        .iter()
+        .map(|cell| cell.as_str().map(str::to_owned))
+        .collect()
+}
+
+/// The per-row editor's type-only payload for `column`: a null nullability and
+/// a null default when neither field changed.
+fn type_only_alter_req(table: &str, column: &str, data_type: &str) -> AlterTableRequest {
+    AlterTableRequest {
+        connection_id: "unused".into(),
+        schema: MSSQL_SCHEMA.into(),
+        table: table.into(),
+        changes: vec![ColumnChange::Modify {
+            name: column.into(),
+            new_data_type: Some(data_type.into()),
+            new_nullable: None,
+            new_default_value: None,
+            using_expression: None,
+            new_comment: None,
+        }],
+        preview_only: false,
+        expected_database: None,
+    }
+}
+
+/// Issue #2684 — SQL Server refuses an `ALTER COLUMN` that changes the type of
+/// a column bound to a DEFAULT constraint (Msg 5074). A type-only edit sends no
+/// new default, so the default swap never ran and nothing dropped the
+/// constraint: the edit failed. The type change must land, and the default the
+/// edit never touched must keep its constraint name and definition. (2026-12-29)
+#[tokio::test]
+#[serial_test::serial]
+async fn test_mssql_type_only_alter_column_keeps_existing_default_2684() {
+    let adapter = match common::setup_mssql_adapter().await {
+        Some(a) => a,
+        None => return,
+    };
+    let table = format!("test_type_only_df_{}", ts());
+    adapter
+        .create_table(&create_req(
+            &table,
+            vec![
+                col("id", "int", false),
+                ColumnDefinition {
+                    default_value: Some("0".into()),
+                    ..col("qty", "int", true)
+                },
+            ],
+        ))
+        .await
+        .expect("CREATE TABLE");
+    let before = column_default_catalog(&adapter, &table, "qty").await;
+
+    let altered = adapter
+        .alter_table(&type_only_alter_req(&table, "qty", "bigint"))
+        .await;
+    let after = column_default_catalog(&adapter, &table, "qty").await;
+    adapter.drop_table(&drop_req(&table)).await.ok();
+
+    assert!(
+        before[1].is_some(),
+        "fixture: qty must carry a DEFAULT constraint, got {before:?}"
+    );
+    altered.expect("type-only ALTER COLUMN on a column with a DEFAULT constraint");
+    assert_eq!(
+        after[0].as_deref(),
+        Some("bigint"),
+        "the type change must land"
+    );
+    assert_eq!(
+        &after[1..],
+        &before[1..],
+        "the untouched DEFAULT must keep its constraint name and definition"
+    );
+}
+
+/// Issue #2684 control — the type-only ALTER now always rides inside the
+/// keep-existing-default batch, and the common case is a column with no DEFAULT
+/// at all. The batch's untouched branch must still land the type and add no
+/// constraint. (2026-12-29)
+#[tokio::test]
+#[serial_test::serial]
+async fn test_mssql_type_only_alter_column_without_default_still_lands() {
+    let adapter = match common::setup_mssql_adapter().await {
+        Some(a) => a,
+        None => return,
+    };
+    let table = format!("test_type_only_plain_{}", ts());
+    adapter
+        .create_table(&create_req(
+            &table,
+            vec![col("id", "int", false), col("qty", "int", true)],
+        ))
+        .await
+        .expect("CREATE TABLE");
+
+    adapter
+        .alter_table(&type_only_alter_req(&table, "qty", "bigint"))
+        .await
+        .expect("type-only ALTER COLUMN on a column without a DEFAULT");
+    let after = column_default_catalog(&adapter, &table, "qty").await;
+    adapter.drop_table(&drop_req(&table)).await.ok();
+
+    assert_eq!(
+        after[0].as_deref(),
+        Some("bigint"),
+        "the type change must land"
+    );
+    assert!(
+        after[1].is_none() && after[2].is_none(),
+        "no DEFAULT constraint may appear, got {after:?}"
     );
 }
