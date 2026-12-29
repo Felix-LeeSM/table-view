@@ -61,7 +61,7 @@ updated: 2026-11-19
 
 ## MSSQL
 
-**Runtime**: SQL-auth/TDS connection, catalog/query/cancel/tabular runtime, PK-projected row edit (#903), Runtime Happy Path smoke (#907), and `switchDatabase` (#2094). Named instances, Windows/Azure AD auth, admin/security/jobs, DB-level import/export, full T-SQL parity, and SQLCMD scripting remain unclaimed.
+**Runtime**: SQL-auth/TDS connection, catalog/query/cancel/tabular runtime, PK-projected row edit (#903), Runtime Happy Path smoke (#907), bounded structured table/index/constraint DDL (#1071), and `switchDatabase` (#2094). Named instances, Windows/Azure AD auth, admin/security/jobs, DB-level import/export, full T-SQL parity, and SQLCMD scripting remain unclaimed.
 
 ## Oracle
 
