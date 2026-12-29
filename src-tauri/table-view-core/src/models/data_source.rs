@@ -112,7 +112,9 @@ pub enum BackendAdapterContractKind {
 // promoting `KvAdapter`/`SearchAdapter` from marker trait to real contract,
 // which is `MarkerOnly` below, and `docs/ROADMAP.md` holds a source whose
 // adapter contract is not yet clear as a candidate paradigm instead of landing
-// it without one. Reintroduce the state if a source ever has to ship an
+// it without one. Issue #2279 removed the RDB adapter identity that paired with
+// that state from `BackendAdapterId` and `BackendAdapterCapabilitySource` below
+// for the same reason. Reintroduce either if a source ever has to ship an
 // identity with no adapter contract at all.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BackendAdapterContractState {
@@ -131,7 +133,6 @@ pub enum BackendAdapterId {
     Mongodb,
     Redis,
     Valkey,
-    DeclaredRdb,
     SearchEngine,
     Marker,
 }
@@ -147,7 +148,6 @@ pub enum BackendAdapterCapabilitySource {
     Mongodb,
     Redis,
     Valkey,
-    DeclaredRdb,
     SearchEngine,
     Marker,
 }
