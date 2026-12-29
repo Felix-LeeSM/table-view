@@ -168,7 +168,6 @@ describe("DataGridTable column virtualization (#1446 AC1)", () => {
       initialRow.querySelector('[role="gridcell"][aria-colindex="200"]'),
     ).toBeNull();
 
-    // The initial roving anchor (row 0, col 0) is the grid's sole tab stop.
     const anchor = initialRow.querySelector<HTMLElement>(
       '[data-grid-row="0"][data-grid-col="0"]',
     );

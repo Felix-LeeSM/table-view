@@ -23,8 +23,8 @@
  * theme and mode, by `DataGridTable.selection-contrast.test.tsx` — run that file
  * to reproduce them.
  *
- * Channels this has to stay distinct from: `hover:bg-muted` (hover),
- * `shadow-[inset_2px_0_0_0_var(--color-ring)]` (roving-anchor row), and
+ * Channels this has to stay distinct from:
+ * `shadow-[inset_2px_0_0_0_var(--color-ring)]` (roving-anchor row) and
  * `bg-primary/10` + `INLINE_EDIT_CELL_RING` (the editing cell, which stacks on
  * top of this fill).
  */
