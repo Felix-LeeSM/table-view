@@ -215,7 +215,37 @@ async fn alter_table_preview_emits_tsql_statement_chain() {
 
     assert_eq!(
         sql,
-        "ALTER TABLE [dbo].[users] ADD [nickname] NVARCHAR(100); ALTER TABLE [dbo].[users] ALTER COLUMN [email] NVARCHAR(255) NOT NULL; ALTER TABLE [dbo].[users] DROP COLUMN [legacy]"
+        "ALTER TABLE [dbo].[users] ADD [nickname] NVARCHAR(100); DECLARE @df nvarchar(258), @def nvarchar(max); SELECT @df = QUOTENAME(name), @def = definition FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID(N'[dbo].[users]') AND COL_NAME(parent_object_id, parent_column_id) = N'email'; IF @df IS NOT NULL EXEC(N'ALTER TABLE [dbo].[users] DROP CONSTRAINT ' + @df); ALTER TABLE [dbo].[users] ALTER COLUMN [email] NVARCHAR(255) NOT NULL; IF @df IS NOT NULL EXEC(N'ALTER TABLE [dbo].[users] ADD CONSTRAINT ' + @df + N' DEFAULT ' + @def + N' FOR [email]'); ALTER TABLE [dbo].[users] DROP COLUMN [legacy]"
+    );
+}
+
+// Reason: #2684 — a type-only edit sends `new_default_value: null`, so the
+// default swap never ran and an existing DEFAULT constraint failed the type
+// change with Msg 5074. The ALTER runs between dropping and re-adding that
+// constraint under its own name and definition. (2026-12-29)
+#[tokio::test]
+async fn alter_table_preview_keeps_existing_default_around_type_only_change() {
+    let req = AlterTableRequest {
+        connection_id: "conn".into(),
+        schema: "dbo".into(),
+        table: "users".into(),
+        changes: vec![ColumnChange::Modify {
+            name: "age".into(),
+            new_data_type: Some("BIGINT".into()),
+            new_nullable: None,
+            new_default_value: None,
+            using_expression: None,
+            new_comment: None,
+        }],
+        preview_only: true,
+        expected_database: None,
+    };
+
+    let sql = MssqlAdapter::new().alter_table(&req).await.unwrap().sql;
+
+    assert_eq!(
+        sql,
+        "DECLARE @df nvarchar(258), @def nvarchar(max); SELECT @df = QUOTENAME(name), @def = definition FROM sys.default_constraints WHERE parent_object_id = OBJECT_ID(N'[dbo].[users]') AND COL_NAME(parent_object_id, parent_column_id) = N'age'; IF @df IS NOT NULL EXEC(N'ALTER TABLE [dbo].[users] DROP CONSTRAINT ' + @df); ALTER TABLE [dbo].[users] ALTER COLUMN [age] BIGINT; IF @df IS NOT NULL EXEC(N'ALTER TABLE [dbo].[users] ADD CONSTRAINT ' + @df + N' DEFAULT ' + @def + N' FOR [age]')"
     );
 }
 

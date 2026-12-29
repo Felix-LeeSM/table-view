@@ -413,7 +413,11 @@ fn build_alter_table_statements(
             // is drop-then-add: the drop looks the constraint name up at
             // execution time because a system-named default is not known to
             // the builder, and a DEFAULT constraint blocks `ALTER COLUMN`
-            // with Msg 5074, so the drop also precedes a type change.
+            // with Msg 5074, so the drop also precedes a type change. #2684 —
+            // a type-only edit carries no new default, so that drop never
+            // runs and the type change meets the same block; the ALTER then
+            // rides inside a batch that drops the existing constraint and
+            // re-adds it under its own name and definition.
             let mut statements = Vec::new();
             if new_default.is_some() {
                 statements.push(default_constraint_drop_batch(qualified, name));
@@ -431,13 +435,18 @@ fn build_alter_table_statements(
                     Some(false) => " NOT NULL",
                     None => "",
                 };
-                statements.push(format!(
+                let alter_column = format!(
                     "ALTER TABLE {} ALTER COLUMN {} {}{}",
                     qualified,
                     quote_ident(name),
                     data_type,
                     nullability
-                ));
+                );
+                statements.push(if new_default.is_some() {
+                    alter_column
+                } else {
+                    alter_column_keeping_default_batch(qualified, name, &alter_column)
+                });
             }
             if let Some(default) = new_default {
                 validate_ddl_fragment(default, "DEFAULT value")?;
@@ -475,6 +484,34 @@ fn default_constraint_drop_batch(qualified: &str, column: &str) -> String {
          WHERE parent_object_id = OBJECT_ID(N'{table_literal}') \
          AND COL_NAME(parent_object_id, parent_column_id) = N'{column_literal}'; \
          IF @df IS NOT NULL EXEC(N'ALTER TABLE {qualified} DROP CONSTRAINT ' + QUOTENAME(@df))"
+    )
+}
+
+/// #2684 — self-contained batch that runs `alter_column` (an `ALTER COLUMN`
+/// carrying a data type) between dropping the DEFAULT constraint bound to
+/// `column` and re-adding it under the same name and definition, both read
+/// from `sys.default_constraints` at execution time for the reason
+/// [`default_constraint_drop_batch`] gives; only the ALTER runs when the column
+/// has none. SQL Server refuses a type change on a column bound to a DEFAULT
+/// (Msg 5074), and the captured constraint lives in variables that end with
+/// the batch. `QUOTENAME` runs in the SELECT because `EXEC (…)` concatenates
+/// variables and literals only
+/// (https://learn.microsoft.com/sql/t-sql/language-elements/execute-transact-sql).
+/// The re-add names the constraint explicitly, so a system-named default keeps
+/// its name but comes back with `is_system_named = 0`.
+fn alter_column_keeping_default_batch(qualified: &str, column: &str, alter_column: &str) -> String {
+    let table_literal = qualified.replace('\'', "''");
+    let column_literal = column.replace('\'', "''");
+    let column_ident = quote_ident(column);
+    format!(
+        "DECLARE @df nvarchar(258), @def nvarchar(max); \
+         SELECT @df = QUOTENAME(name), @def = definition FROM sys.default_constraints \
+         WHERE parent_object_id = OBJECT_ID(N'{table_literal}') \
+         AND COL_NAME(parent_object_id, parent_column_id) = N'{column_literal}'; \
+         IF @df IS NOT NULL EXEC(N'ALTER TABLE {table_literal} DROP CONSTRAINT ' + @df); \
+         {alter_column}; \
+         IF @df IS NOT NULL EXEC(N'ALTER TABLE {table_literal} ADD CONSTRAINT ' + @df + \
+         N' DEFAULT ' + @def + N' FOR {column_ident}')"
     )
 }
 
