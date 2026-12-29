@@ -10,7 +10,6 @@ export type BackendAdapterProfileId =
   | "mongodb"
   | "redis"
   | "valkey"
-  | "declared-rdb"
   | "search-engine"
   | "marker";
 
@@ -24,7 +23,6 @@ export type BackendAdapterCapabilitySource =
   | "mongodb"
   | "redis"
   | "valkey"
-  | "declared-rdb"
   | "search-engine"
   | "marker";
 
@@ -85,7 +83,6 @@ const BACKEND_ADAPTER_PROFILES = Object.freeze({
   mongodb: backendAdapterProfile("mongodb", "document", "mongodb"),
   redis: backendAdapterProfile("redis", "kv", "redis"),
   valkey: backendAdapterProfile("valkey", "kv", "valkey"),
-  declaredRdb: backendAdapterProfile("declared-rdb", "rdb", "declared-rdb"),
   searchEngine: backendAdapterProfile(
     "search-engine",
     "search",

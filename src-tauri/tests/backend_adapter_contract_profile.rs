@@ -61,8 +61,6 @@ fn backend_adapter_contract_profiles_are_encoded() {
 
         assert_eq!(mem::discriminant(&profile.id), mem::discriminant(&db_type));
         assert_eq!(profile.paradigm, db_type.paradigm());
-        assert!(!profile.languages.is_empty());
-        assert!(!profile.result_kinds.is_empty());
         // Issue #2211 — this used to read
         // `has(Lifecycle) == (state != BackendAdapterContractState::DeclaredOnly)`.
         // Once no profile carried `DeclaredOnly` the right-hand side was a

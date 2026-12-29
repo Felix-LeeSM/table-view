@@ -342,7 +342,6 @@ fn backend_adapter_id_label(adapter_id: BackendAdapterId) -> &'static str {
         BackendAdapterId::Mongodb => "mongodb",
         BackendAdapterId::Redis => "redis",
         BackendAdapterId::Valkey => "valkey",
-        BackendAdapterId::DeclaredRdb => "declared-rdb",
         BackendAdapterId::SearchEngine => "search-engine",
         BackendAdapterId::Marker => "marker",
     }
@@ -370,7 +369,6 @@ fn backend_adapter_capability_source_label(
         BackendAdapterCapabilitySource::Mongodb => "mongodb",
         BackendAdapterCapabilitySource::Redis => "redis",
         BackendAdapterCapabilitySource::Valkey => "valkey",
-        BackendAdapterCapabilitySource::DeclaredRdb => "declared-rdb",
         BackendAdapterCapabilitySource::SearchEngine => "search-engine",
         BackendAdapterCapabilitySource::Marker => "marker",
     }
