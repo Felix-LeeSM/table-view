@@ -13,8 +13,8 @@ interface GroupDialogProps {
   group?: ConnectionGroup;
   /**
    * Member count shown in the preview. Pass the count the list header shows
-   * for `group` — the header counts after the list's environment filter,
-   * which this dialog cannot see. A group being created has none (default).
+   * for `group` so the preview mirrors the header. A group being created
+   * has none (default).
    */
   memberCount?: number;
   onClose: () => void;

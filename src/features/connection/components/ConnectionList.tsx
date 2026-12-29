@@ -15,7 +15,6 @@ import ConnectionItem, { draggedConnectionId } from "./ConnectionItem";
 type DropZone = { kind: "root" } | { kind: "group"; id: string };
 
 interface ConnectionListProps {
-  environmentFilter?: string | null;
   /**
    * #2440 — when the launcher rail has a group selected, render only that
    * group's members: no header (the rail already names it) and no ungroup
@@ -60,7 +59,6 @@ export function activateConnection(
 }
 
 export default function ConnectionList({
-  environmentFilter = null,
   groupFilter = null,
   selectedId = null,
   onSelect,
@@ -91,21 +89,17 @@ export default function ConnectionList({
     [onActivate],
   );
 
-  const connections = environmentFilter
-    ? allConnections.filter((c) => c.environment === environmentFilter)
-    : allConnections;
-
   // Filtered to one group: its members take the header-less slot that the
   // ungrouped connections normally occupy, and no group blocks are rendered.
   const filtered = groupFilter != null;
   const rootConnections = filtered
-    ? connections.filter((c) => c.groupId === groupFilter)
-    : connections.filter((c) => !c.groupId);
+    ? allConnections.filter((c) => c.groupId === groupFilter)
+    : allConnections.filter((c) => !c.groupId);
   const groupedConnections = filtered
     ? []
     : groups.map((group) => ({
         group,
-        connections: connections.filter((c) => c.groupId === group.id),
+        connections: allConnections.filter((c) => c.groupId === group.id),
       }));
 
   return (
